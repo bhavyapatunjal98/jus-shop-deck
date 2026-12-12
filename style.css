@@ -1,0 +1,146 @@
+/* Bhavya deck template. Static, no build. 1280×832 stage scaled to fit. */
+@font-face { font-family: "Season Mix"; src: url("fonts/SeasonMix-TRIAL-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Season Mix"; src: url("fonts/SeasonMix-TRIAL-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Season Mix"; src: url("fonts/SeasonMix-TRIAL-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Matter"; src: url("fonts/Matter-TRIAL-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Matter"; src: url("fonts/Matter-TRIAL-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Matter"; src: url("fonts/Matter-TRIAL-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Gilroy"; src: url("fonts/Gilroy-ExtraBold.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+
+:root {
+  --c-primary: #ff5200;   /* orange: eyebrows + 1–2 emphasis words per slide */
+  --c-bg: #fff; --c-ink: #000; --c-muted: rgba(0,0,0,.45);
+  --c-card: #f8f8f8; --c-pill: #f1f1f1;
+  --f-display: "Season Mix", Georgia, serif;
+  --f-body: "Matter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-eyebrow: "Gilroy", var(--f-body);
+  --stage-w: 1280px; --stage-h: 832px; --s: 1;
+  --ease: cubic-bezier(.2,.7,.2,1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: var(--c-bg); color: var(--c-ink); }
+body { font-family: var(--f-body); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow: hidden; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+ul { list-style: none; }
+
+/* ---- Type: caps orange eyebrow + Season Mix title + Matter body ---- */
+.t-eyebrow { font-family: var(--f-eyebrow); font-weight: 800; font-size: 32px; line-height: 52.5px; letter-spacing: 5.25px; text-transform: uppercase; color: var(--c-primary); white-space: nowrap; }
+.t-display { font-family: var(--f-display); font-weight: 600; font-size: 61px; line-height: 1.1; letter-spacing: -.015em; }
+.t-h3 { font-family: var(--f-body); font-weight: 500; font-size: 34px; line-height: 1.16; letter-spacing: -.015em; }
+.t-body { font-family: var(--f-body); font-weight: 400; font-size: 25px; line-height: 1.3; }
+.t-sub { font-size: 22px; line-height: 1.3; color: rgba(0,0,0,.55); }
+.u-orange { color: var(--c-primary); }
+
+/* ---- Deck, slides, stage ---- */
+.deck { position: fixed; inset: 0; }
+.slide { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; visibility: hidden; transform: translateX(24px); transition: opacity .45s var(--ease), transform .55s var(--ease), visibility 0s .55s; }
+.slide.is-before { transform: translateX(-24px); }
+.slide.is-active { opacity: 1; visibility: visible; transform: none; transition: opacity .45s var(--ease), transform .55s var(--ease), visibility 0s; }
+.stage { position: absolute; left: 50%; top: 50%; width: var(--stage-w); height: var(--stage-h); margin: calc(var(--stage-h) / -2) 0 0 calc(var(--stage-w) / -2); transform: scale(var(--s)); transform-origin: center center; }
+
+/* ---- One entrance for all text: eyebrow (--t:0), title (--t:1), body (--t:2+) ---- */
+.tx { opacity: 0; transform: translateY(26px); transition: opacity .3s ease, transform .3s ease; }
+.slide.is-active .tx { opacity: 1; transform: none; transition: opacity .6s ease calc(.35s + var(--t, 0) * .15s), transform .8s cubic-bezier(.16,1,.3,1) calc(.35s + var(--t, 0) * .15s); }
+/* NOTE: .tx owns opacity. For softer text use rgba colour, never `opacity`. */
+
+/* ---- Chrome: progress bar, counter, buttons ---- */
+.chrome { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 0 20px 14px; pointer-events: none; }
+.progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(0,0,0,.06); }
+.progress__bar { display: block; height: 100%; width: 0; background: var(--c-primary); transition: width .5s var(--ease); }
+.chrome__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.counter { font: 500 13px/1 var(--f-body); letter-spacing: .08em; color: rgba(20,20,20,.62); text-shadow: 0 0 6px rgba(255,255,255,.95), 0 0 2px rgba(255,255,255,.9); font-variant-numeric: tabular-nums; }
+.chrome__btns { display: flex; gap: 6px; pointer-events: auto; }
+.btn { width: 36px; height: 36px; border-radius: 999px; display: grid; place-items: center; border: 1px solid rgba(0,0,0,.08); background: rgba(255,255,255,.78); backdrop-filter: blur(8px); color: var(--c-ink); cursor: pointer; transition: background .2s, color .2s, opacity .2s, transform .15s; }
+.btn:hover { background: var(--c-ink); color: #fff; }
+.btn:active { transform: scale(.94); }
+.btn:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+.btn[hidden] { display: none; }
+.btn[disabled] { opacity: .3; pointer-events: none; }
+.hint { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); font: 500 13px/1 var(--f-body); color: var(--c-muted); white-space: nowrap; pointer-events: none; transition: opacity .6s; }
+.hint.is-gone { opacity: 0; }
+@media (hover: hover) and (pointer: fine) { .chrome__btns, .counter { transition: opacity .4s; } body.is-idle .chrome__btns, body.is-idle .counter { opacity: 0; } body.is-idle { cursor: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* ================= Archetypes ================= */
+/* A · Cover */
+.cv__eyebrow { position: absolute; left: 104px; top: 123px; margin: 0; }
+.cv__name { position: absolute; left: 104px; top: 190px; margin: 0; font-size: 72px; }
+.cv__cols { position: absolute; left: 104px; top: 493px; width: 1072px; display: grid; grid-template-columns: 287px 1fr; gap: 105px; }
+.cv__col h3 { margin-bottom: 24px; }
+.cv__col li { margin-bottom: 24px; }
+
+/* B · Statement (one big sentence, word-by-word reveal) */
+.st__eyebrow { position: absolute; left: 80px; top: 92px; margin: 0; }
+.statement { position: absolute; left: 80px; top: 50%; width: 1060px; transform: translateY(-50%); font-family: var(--f-display); font-weight: 600; font-size: 92px; line-height: 1.08; letter-spacing: -.015em; text-wrap: balance; }
+.statement .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+.statement .w > span { display: inline-block; transform: translateY(105%); opacity: 0; transition: transform .65s cubic-bezier(.16,1,.3,1), opacity .4s ease; }
+.slide.is-active .w > span { transform: none; opacity: 1; transition-delay: calc(.1s + var(--i) * .045s); }
+.statement .w--hl { color: var(--c-primary); }
+.st__sub { position: absolute; left: 80px; top: 590px; margin: 0; font-size: 34px; line-height: 1.3; }
+
+/* C · Split: visual panel left (700px), text right (480px) */
+.sp__panel { position: absolute; left: 0; top: 0; width: 700px; height: 832px; background: var(--c-card); display: grid; place-items: center; overflow: hidden; }
+.sp__panel img { max-width: 80%; max-height: 80%; }
+.sp__text { position: absolute; left: 769px; top: 74px; width: 480px; }
+.sp__text .t-display { margin-top: 22px; white-space: normal; }
+.sp__body { margin-top: 52px; }
+.sp__body p { margin: 0 0 1.3em; text-wrap: balance; }
+
+/* D · Cards: title top-left, 2 cards, a quiet note at the bottom */
+.ca__eyebrow { position: absolute; left: 104px; top: 72px; margin: 0; }
+.ca__title { position: absolute; left: 104px; top: 140px; margin: 0; white-space: nowrap; }
+.ca__cards { position: absolute; left: 104px; top: 232px; width: 1072px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.card { position: relative; background: var(--c-card); border-radius: 28px; padding: 26px 36px 28px; overflow: hidden; }
+.card__head { padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1.5px solid rgba(0,0,0,.08); }
+.card__sub { margin-top: 4px; font-size: 20px; line-height: 1.3; color: rgba(0,0,0,.5); }
+.card__list { display: flex; flex-direction: column; gap: 10px; }
+.card__list li { display: flex; gap: 12px; font-size: 25px; line-height: 1.3; }
+.card__list + .card__list { margin-top: 18px; }
+.ic { width: 24px; height: 24px; flex: none; margin-top: 4px; }
+.ic--yes { color: #2f9a4a; } .ic--no { color: #e0452b; }
+.card--pick::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,.85) 50%, transparent 100%); transform: translateX(-130%); }
+.slide.is-active .card--pick::after { animation: shimmer 3.6s ease-in-out 1.2s infinite; }
+@keyframes shimmer { 0%, 55% { transform: translateX(-130%); } 100% { transform: translateX(330%); } }
+.note { position: absolute; left: 104px; width: 1072px; bottom: 44px; font-size: 20px; line-height: 1.3; color: rgba(0,0,0,.7); }
+
+/* E · Three columns: art/number on top, divider, name + one line */
+.co__eyebrow { position: absolute; left: 104px; top: 72px; margin: 0; }
+.co__title { position: absolute; left: 104px; top: 140px; margin: 0; white-space: nowrap; }
+.co__cols { position: absolute; left: 104px; top: 336px; width: 1072px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px; }
+.col__art { height: 150px; display: flex; align-items: flex-end; font-family: var(--f-display); font-weight: 600; font-size: 120px; line-height: 1; color: var(--c-primary); }
+.col__body { border-top: 2px solid rgba(0,0,0,.15); padding-top: 30px; }
+.col__body h3 { margin-bottom: 14px; }
+.col__body p { font-size: 25px; line-height: 1.4; }
+
+/* F · Bento: one tall card left, two stacked right. Real UI inside, short title + one line below */
+.be__eyebrow { position: absolute; left: 104px; top: 72px; margin: 0; }
+.be__title { position: absolute; left: 104px; top: 140px; margin: 0; white-space: nowrap; }
+.be__grid { position: absolute; left: 104px; top: 236px; width: 1072px; height: 540px; display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: 1fr 1fr; gap: 24px; }
+.be__card { position: relative; background: var(--c-card); border-radius: 28px; padding: 24px 28px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+.be__card--tall { grid-row: 1 / 3; }
+.be__art { position: absolute; left: 28px; right: 28px; top: 24px; display: flex; flex-direction: column; gap: 6px; }
+.be__card p { margin-top: 6px; }
+
+/* G · Closing */
+.cl__eyebrow { position: absolute; left: 80px; top: 92px; margin: 0; }
+.slide--close .statement { width: 1060px; top: 48%; }
+
+/* ================= Figma 1:1 helpers ================= */
+.f { position: absolute; margin: 0; }
+.vc { transform: translateY(-50%); }
+.hc { transform: translateX(-50%); }
+.trim { text-box: trim-both cap alphabetic; }
+.nw { white-space: nowrap; }
+.d61 { font-family: var(--f-display); font-weight: 600; font-size: 61px; line-height: 1.1; }
+.b25 { font-family: var(--f-body); font-weight: 400; font-size: 25px; line-height: 32px; }
+.b20 { font-family: var(--f-body); font-weight: 400; font-size: 20px; line-height: 1.5; }
+.h25 { font-family: var(--f-body); font-weight: 600; font-size: 25px; line-height: 1.3; }
+.eb { font-family: var(--f-eyebrow); font-weight: 800; font-size: 32px; line-height: 52.506px; letter-spacing: 5.2506px; text-transform: uppercase; color: var(--c-primary); white-space: nowrap; }
+.img { position: absolute; overflow: hidden; }
+.img > img { position: absolute; display: block; width: 100%; height: 100%; }
+.stage { overflow: hidden; background: #fff; }
+.meet-q { font-family: var(--f-display); font-weight: 600; font-size: 20px; line-height: 1.3; color: #fff; text-align: center; transform: translate(-50%, -50%); }
+.meet-n { font-family: var(--f-body); font-weight: 600; font-size: 18px; line-height: 22px; letter-spacing: -.4px; color: #fff; white-space: nowrap; }
+.meet-r { font-family: var(--f-body); font-weight: 400; font-size: 18px; line-height: 22px; letter-spacing: -.2px; color: rgba(255,255,255,.7); white-space: nowrap; }
+.foot { left: 0; top: 762px; width: 1280px; height: 70px; display: flex; align-items: center; justify-content: center; font: 400 20px/1.3 var(--f-body); }
+/* Interim: Figma uses "Matter VF XH Regular" (wider cut). Until that font file is added, widen Matter Regular to match line breaks. */
+.b25, .foot, .xh { letter-spacing: .036em; }
