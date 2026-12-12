@@ -19,22 +19,8 @@
   const chapters = []; chapOf.forEach((c, i) => { const l = chapters[chapters.length - 1]; if (l && l.name === c) l.end = i; else chapters.push({ name: c, start: i, end: i }); });
   const progress = document.querySelector('.progress');
   chapters.forEach((c) => { const seg = document.createElement('span'); seg.className = 'seg'; seg.style.flex = `${c.end - c.start + 1} 1 0`; seg.innerHTML = '<i></i>'; progress.appendChild(seg); c.el = seg.firstChild; });
-  const counter = document.getElementById('counter');
-  const left = document.createElement('div'); left.className = 'chrome__l'; counter.parentNode.insertBefore(left, counter); left.appendChild(counter);
-  const chap = document.createElement('span'); chap.className = 'chap'; chap.innerHTML = '<span></span>'; left.appendChild(chap);
-  let chapShown = '';
-  const paintChrome = (n, first) => {
+  const paintChrome = (n) => {
     chapters.forEach((c) => { const f = n < c.start ? 0 : n > c.end ? 1 : (n - c.start + 1) / (c.end - c.start + 1); c.el.style.transform = `scaleX(${f})`; });
-    const name = chapOf[n];
-    if (name !== chapShown) {
-      const old = chap.firstChild, nu = document.createElement('span');
-      nu.textContent = name; nu.style.cssText = 'display:block;position:absolute;left:0;top:0;white-space:nowrap';
-      chap.appendChild(nu);
-      const w = nu.offsetWidth; chap.style.width = w + 'px';
-      if (!first && !RM) { nu.animate({ opacity: [0, 1], translate: ['0 10px', '0 0'] }, { duration: 500, easing: EASE }); old && old.animate({ opacity: [1, 0], translate: ['0 0', '0 -10px'] }, { duration: 350, fill: 'forwards' }).finished.then(() => old.remove()); }
-      else old && old.remove();
-      chapShown = name;
-    }
   };
   const bgOf = (n) => getComputedStyle(stageOf(slides[n])).backgroundColor;
   const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number); return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; };

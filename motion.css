@@ -26,12 +26,7 @@ html, body { transition: background-color .6s ease; }
 .seg { position: relative; background: rgba(0,0,0,.07); overflow: hidden; }
 .seg > i { position: absolute; inset: 0; background: var(--c-primary); transform-origin: left; transform: scaleX(0); transition: transform .5s var(--ease); }
 body.is-dark .seg { background: rgba(255,255,255,.14); }
-.chrome__l { display: flex; align-items: baseline; gap: 10px; }
-.chap { display: inline-block; position: relative; overflow: hidden; height: 14px; font: 600 11px/14px var(--f-eyebrow); letter-spacing: .16em; text-transform: uppercase; color: var(--c-primary); text-shadow: 0 0 6px rgba(255,255,255,.95), 0 0 2px rgba(255,255,255,.9); }
-.chap::before { content: "·"; margin-right: 10px; color: rgba(20,20,20,.35); }
 body.is-dark .counter { color: rgba(255,255,255,.62); text-shadow: none; }
-body.is-dark .chap { text-shadow: none; }
-@media (hover: hover) and (pointer: fine) { .chap { transition: opacity .4s; } body.is-idle .chap { opacity: 0; } }
 
 /* the call */
 .mt { transition: box-shadow .3s ease; }

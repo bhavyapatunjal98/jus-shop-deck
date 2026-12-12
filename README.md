@@ -11,7 +11,7 @@ Static HTML deck (1280×832 stage), rebuilt 1:1 from the Figma "Portfolio Deck" 
 `motion.js` + `motion.css` sit on top of the template engine (they watch which slide is active):
 - **Shared elements:** identical text/images on neighbouring slides stay put or glide; the rest exits/enters (slides 4→5, 18–20, 22–25, 28–29, 33–42).
 - **Launch:** slide 33 opens from the app icon on 32 (`data-launch`).
-- **Chapters:** `data-chapter` on a slide starts a chapter (progress segments, label, page wipe).
+- **Chapters:** `data-chapter` on a slide starts a chapter (progress segments, page wipe).
 - **The call (7, 12):** active-speaker border + typing dots (`data-seq="meet"`).
 - **Counters:** `data-count="0.1>0.5"`. **Skeletons/unmasks:** `data-skel`, `data-rv` on images.
 - **Preloader** warms the first slides, then the rest in idle time. Honours `prefers-reduced-motion`.
