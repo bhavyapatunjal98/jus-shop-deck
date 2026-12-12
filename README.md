@@ -6,3 +6,13 @@ Static HTML deck (1280×832 stage), rebuilt 1:1 from the Figma "Portfolio Deck" 
 - `style.css` / `app.js` come from the bhavya-deck template (tokens, chrome, keyboard/touch engine).
 - Images in `img/` are 1x renders from Figma.
 - `tools/` holds the helper scripts used to make the renders.
+
+## Motion layer
+`motion.js` + `motion.css` sit on top of the template engine (they watch which slide is active):
+- **Shared elements:** identical text/images on neighbouring slides stay put or glide; the rest exits/enters (slides 4→5, 18–20, 22–25, 28–29, 33–42).
+- **Launch:** slide 33 opens from the app icon on 32 (`data-launch`).
+- **Chapters:** `data-chapter` on a slide starts a chapter (progress segments, label, page wipe).
+- **The call (7, 12):** active-speaker border + typing dots (`data-seq="meet"`).
+- **Counters:** `data-count="0.1>0.5"`. **Skeletons/unmasks:** `data-skel`, `data-rv` on images.
+- **Preloader** warms the first slides, then the rest in idle time. Honours `prefers-reduced-motion`.
+Markup hooks were added by `tools/motion_markup.py` (already applied).
