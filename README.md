@@ -16,3 +16,6 @@ Static HTML deck (1280×832 stage), rebuilt 1:1 from the Figma "Portfolio Deck" 
 - **Counters:** `data-count="0.1>0.5"`. **Skeletons/unmasks:** `data-skel`, `data-rv` on images.
 - **Preloader** warms the first slides, then the rest in idle time. Honours `prefers-reduced-motion`.
 Markup hooks were added by `tools/motion_markup.py` (already applied).
+
+### Motion budget (audited)
+Every transition settles in ~0.6–1.0s. Rules: shared-element glides only where text/images repeat; one chapter wipe per act (Direction, Foundation, Pre-Launch, Validation, Deliver & Launch); skeleton only on the first app screen after launch; the call sequence is skippable (press next once to finish it).

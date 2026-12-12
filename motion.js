@@ -66,58 +66,60 @@
       if (shared.has(el)) return;
       if (isImg(el)) {
         const rv = el.dataset.rv;
-        if (rv) {
+        if (rv && !el.dataset.skel) {
           const from = rv === 'left' ? 'inset(0 100% 0 0)' : 'inset(100% 0 0 0)';
-          const d = el.dataset.skel ? 220 : 0;
-          el.animate({ clipPath: [from, 'inset(0 0 0 0)'] }, { duration: 750, delay: base * 1000 * .6 + d + (rv === 'up' && !el.dataset.skel ? (Array.from(el.parentNode.querySelectorAll('img[data-rv]')).indexOf(el)) * 110 : 0), easing: WIPE, fill: 'backwards' });
-          if (!el.dataset.skel) el.animate({ scale: [1.07, 1] }, { duration: 1000, easing: EASE });
+          const d = el.dataset.skel ? 180 : 0;
+          el.animate({ clipPath: [from, 'inset(0 0 0 0)'] }, { duration: 560, delay: base * 1000 * .5 + d + (rv === 'up' && !el.dataset.skel ? (Array.from(el.parentNode.querySelectorAll('img[data-rv]')).indexOf(el)) * 70 : 0), easing: WIPE, fill: 'backwards' });
+          if (!el.dataset.skel) el.animate({ scale: [1.05, 1] }, { duration: 700, easing: EASE });
         }
         return;
       }
       if (!isText(el)) return;
       const role = el.classList.contains('eb') ? 0 : /^H[12]$/.test(el.tagName) ? 1 : 2 + Math.min(t++, 2);
-      const delay = base * 1000 + role * 110;
+      const delay = base * 1000 + role * 60;
       const words = el.querySelectorAll('.wd');
-      if (words.length && /^H[12]$/.test(el.tagName)) words.forEach((w, i) => w.animate({ opacity: [0, 1], translate: ['0 55%', '0 0'] }, { duration: 800, delay: delay + i * 55, easing: EASE, fill: 'backwards' }));
-      else el.animate({ opacity: [0, 1], translate: ['0 24px', '0 0'] }, { duration: 800, delay, easing: EASE, fill: 'backwards' });
+      if (words.length && /^H[12]$/.test(el.tagName)) words.forEach((w, i) => w.animate({ opacity: [0, 1], translate: ['0 40%', '0 0'] }, { duration: 520, delay: delay + Math.min(i * 30, 150), easing: EASE, fill: 'backwards' }));
+      else el.animate({ opacity: [0, 1], translate: ['0 14px', '0 0'] }, { duration: 520, delay, easing: EASE, fill: 'backwards' });
     });
   };
 
   /* ---- per-slide extras: skeleton, counters, the call ---- */
   let token = 0;
-  const extras = (s) => {
+  const extras = (s, skelDelay = 0) => {
     const tk = ++token;
     const sk = s.querySelector('img[data-skel]');
     if (sk && !RM) {
       let el = s.querySelector('.skel');
       if (!el) { const [x, y, w, h] = sk.dataset.skel.split(' '); el = document.createElement('div'); el.className = 'skel'; el.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; sk.after(el); }
-      el.animate({ opacity: [0, 1, 1, 0], offset: [0, .15, .6, 1] }, { duration: 820, easing: 'ease', fill: 'none' });
+      el.animate({ opacity: [1, 1, 0], offset: [0, .5, 1] }, { duration: 700, delay: skelDelay, easing: 'ease', fill: 'backwards' });
     }
     s.querySelectorAll('[data-count]').forEach((el) => {
       const [a, b] = el.dataset.count.split('>').map(Number);
       if (RM) return;
       let v = a; el.textContent = a.toFixed(1);
-      const tick = () => { if (tk !== token) { el.textContent = b.toFixed(1); return; } if (v >= b - 1e-6) return; v = Math.round((v + 0.1) * 10) / 10; el.textContent = v.toFixed(1); setTimeout(tick, 210); };
-      setTimeout(tick, 750);
-      setTimeout(() => { if (tk === token) el.textContent = b.toFixed(1); }, 750 + 210 * 6);
+      const tick = () => { if (tk !== token) { el.textContent = b.toFixed(1); return; } if (v >= b - 1e-6) return; v = Math.round((v + 0.1) * 10) / 10; el.textContent = v.toFixed(1); setTimeout(tick, 170); };
+      setTimeout(tick, 380);
+      setTimeout(() => { if (tk === token) el.textContent = b.toFixed(1); }, 380 + 170 * 6);
     });
     if (s.dataset.seq && !RM) runSeq(s, tk);
   };
+  let seqLive = null;
   const runSeq = (s, tk) => {
     const tiles = Array.from(s.querySelectorAll('.mt')), qs = Array.from(s.querySelectorAll('.mq'));
     const dots = qs.map((q) => { let d = s.querySelector(`.tdots[data-i="${qs.indexOf(q)}"]`); if (!d) { d = document.createElement('div'); d.className = 'tdots'; d.dataset.i = qs.indexOf(q); d.innerHTML = '<i></i><i></i><i></i>'; d.style.left = q.style.left; d.style.top = q.style.top; q.after(d); } return d; });
+    seqLive = { tk, skip: () => { token++; finish(); seqLive = null; } };
     s.classList.add('seq'); qs.forEach((q) => q.classList.remove('shown')); tiles.forEach((t) => t.classList.remove('on'));
     const finish = () => { s.classList.remove('seq'); qs.forEach((q) => q.classList.remove('shown')); tiles.forEach((t, k) => t.classList.toggle('on', k === tiles.length - 1)); dots.forEach((d) => d.classList.remove('show')); };
     (async () => {
-      await wait(900);
+      await wait(450);
       for (let i = 0; i < qs.length; i++) {
         if (tk !== token) return finish();
         tiles.forEach((t, k) => t.classList.toggle('on', k === i));
-        dots[i].classList.add('show'); await wait(650);
+        dots[i].classList.add('show'); await wait(Math.min(260 + qs[i].textContent.length * 9, 620));
         if (tk !== token) return finish();
-        dots[i].classList.remove('show'); qs[i].classList.add('shown'); await wait(i < qs.length - 1 ? 380 : 0);
+        dots[i].classList.remove('show'); qs[i].classList.add('shown'); await wait(i < qs.length - 1 ? 220 : 0);
       }
-      finish();
+      finish(); seqLive = null;
     })();
   };
   const settle = (s) => { if (s.dataset.seq) { s.classList.remove('seq'); const t = s.querySelectorAll('.mt'); t.forEach((x, k) => x.classList.toggle('on', k === t.length - 1)); s.querySelectorAll('.tdots').forEach((d) => d.classList.remove('show')); } };
@@ -133,56 +135,58 @@
   const hold = (A, B, ms, undo) => {
     A.classList.add('is-out'); B.classList.add('is-in');
     const timer = setTimeout(finishLive, ms);
-    live = () => { clearTimeout(timer); undo(); A.classList.remove('is-out'); B.classList.remove('is-in'); deck.dataset.mode = ''; };
+    live = () => { clearTimeout(timer); undo(); A.classList.add('is-gone'); A.classList.remove('is-out'); B.classList.remove('is-in'); deck.dataset.mode = ''; requestAnimationFrame(() => requestAnimationFrame(() => A.classList.remove('is-gone'))); };
   };
   const transition = (from, to) => {
     finishLive(); extrasReset();
+    slides[to].classList.remove('is-gone');
     const dir = to > from ? 1 : -1, A = slides[from], B = slides[to];
     paintChrome(to); paintBody(to);
     prefetch(to);
+    deck.dataset.last = '';
     if (RM) { settle(B); return; }
     const near = Math.abs(to - from) === 1;
     const chapterEdge = near && (dir > 0 ? B.dataset.chapter : A.dataset.chapter);
     const pairs = near ? pairsOf(A, B) : [];
     const darkChange = lum(bgOf(from)) < .35 !== lum(bgOf(to)) < .35;
     const sa = stageOf(A), sb = stageOf(B);
-    if (near && dir > 0 && B.dataset.launch && !chapterEdge) {                        // app icon -> app
+    if (near && dir > 0 && B.dataset.launch && !chapterEdge) { deck.dataset.last = 'launch';                        // app icon -> app
       const [x, y] = B.dataset.launch.split(' ').map(Number), shared = new Set(pairs.map((p) => p[1])), an = [];
-      pairs.forEach(([a, b]) => { a.style.visibility = 'hidden'; const dx = a.offsetLeft - b.offsetLeft, dy = a.offsetTop - b.offsetTop; if (dx || dy) an.push(b.animate({ translate: [`${dx}px ${dy}px`, '0 0'] }, { duration: 800, easing: EASE })); });
-      an.push(sb.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(1500px at ${x}px ${y}px)`] }, { duration: 950, easing: 'cubic-bezier(.5,0,.15,1)' }));
-      an.push(sa.animate({ scale: [1, .965] }, { duration: 950, easing: 'ease', fill: 'forwards' }));
-      enterContent(B, .5, shared); extras(B);
-      hold(A, B, 1000, () => { an.forEach((a) => a.cancel()); pairs.forEach(([a]) => (a.style.visibility = '')); });
+      pairs.forEach(([a, b]) => { a.style.visibility = 'hidden'; const dx = a.offsetLeft - b.offsetLeft, dy = a.offsetTop - b.offsetTop; if (dx || dy) an.push(b.animate({ translate: [`${dx}px ${dy}px`, '0 0'] }, { duration: 600, easing: EASE })); });
+      an.push(sb.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(1500px at ${x}px ${y}px)`] }, { duration: 780, easing: 'cubic-bezier(.5,0,.15,1)' }));
+      an.push(sa.animate({ scale: [1, .97] }, { duration: 780, easing: 'ease', fill: 'forwards' }));
+      enterContent(B, .3, shared); extras(B, 300);
+      hold(A, B, 820, () => { an.forEach((a) => a.cancel()); pairs.forEach(([a]) => (a.style.visibility = '')); });
       return;
     }
-    if (chapterEdge) {                                                                  // chapter opener: page wipe
-      const an = [sb.animate({ clipPath: [dir > 0 ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)', 'inset(0 0 0 0)'] }, { duration: 850, easing: WIPE }),
-                  sa.animate({ translate: ['0 0', dir > 0 ? '-90px 0' : '90px 0'] }, { duration: 850, easing: WIPE, fill: 'forwards' })];
-      enterContent(B, .45); extras(B);
-      hold(A, B, 900, () => an.forEach((a) => a.cancel()));
+    if (chapterEdge) { deck.dataset.last = 'wipe';                                                                  // chapter opener: page wipe
+      const an = [sb.animate({ clipPath: [dir > 0 ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)', 'inset(0 0 0 0)'] }, { duration: 600, easing: WIPE }),
+                  sa.animate({ translate: ['0 0', dir > 0 ? '-70px 0' : '70px 0'] }, { duration: 600, easing: WIPE, fill: 'forwards' })];
+      enterContent(B, .26); extras(B);
+      hold(A, B, 650, () => an.forEach((a) => a.cancel()));
       return;
     }
-    if (pairs.length) {                                                                 // continuity: shared elements stay / glide
+    if (pairs.length) { deck.dataset.last = 'continue';                                                                 // continuity: shared elements stay / glide
       const shared = new Set(pairs.map((p) => p[1])), sharedA = new Set(pairs.map((p) => p[0])), an = [], bgBefore = sb.style.background;
       sb.style.background = 'transparent';
-      pairs.forEach(([a, b]) => { a.style.visibility = 'hidden'; const dx = a.offsetLeft - b.offsetLeft, dy = a.offsetTop - b.offsetTop; if (dx || dy) an.push(b.animate({ translate: [`${dx}px ${dy}px`, '0 0'] }, { duration: 750, easing: EASE })); });
+      pairs.forEach(([a, b]) => { a.style.visibility = 'hidden'; const dx = a.offsetLeft - b.offsetLeft, dy = a.offsetTop - b.offsetTop; if (dx || dy) an.push(b.animate({ translate: [`${dx}px ${dy}px`, '0 0'] }, { duration: 520, easing: EASE })); });
       const bHasImg = kids(B).some((el) => isImg(el) && !shared.has(el));
-      kids(A).forEach((el) => { if (sharedA.has(el) || (isImg(el) && bHasImg)) return; an.push(el.animate({ opacity: [1, 0], translate: ['0 0', '0 -18px'] }, { duration: 340, easing: 'ease', fill: 'forwards' })); });
-      kids(B).forEach((el) => { if (isImg(el) && !shared.has(el) && !el.dataset.rv) { el.animate({ clipPath: [dir > 0 ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)', 'inset(0 0 0 0)'] }, { duration: 750, easing: WIPE, fill: 'backwards' }); } });
-      enterContent(B, .2, shared); extras(B);
-      hold(A, B, 950, () => { an.forEach((a) => a.cancel()); pairs.forEach(([a]) => (a.style.visibility = '')); sb.style.background = bgBefore; });
+      kids(A).forEach((el) => { if (sharedA.has(el) || (isImg(el) && bHasImg)) return; an.push(el.animate({ opacity: [1, 0], translate: ['0 0', '0 -18px'] }, { duration: 220, easing: 'ease', fill: 'forwards' })); });
+      kids(B).forEach((el) => { if (isImg(el) && !shared.has(el) && !el.dataset.rv) { el.animate({ clipPath: [dir > 0 ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)', 'inset(0 0 0 0)'] }, { duration: 520, easing: WIPE, fill: 'backwards' }); } });
+      enterContent(B, .04, shared); extras(B);
+      hold(A, B, 640, () => { an.forEach((a) => a.cancel()); pairs.forEach(([a]) => (a.style.visibility = '')); sb.style.background = bgBefore; });
       return;
     }
-    if (darkChange) {                                                                   // lights down / up
+    if (darkChange) { deck.dataset.last = 'dim';                                                                   // lights down / up
       deck.dataset.mode = 'dim';
-      sb.animate({ scale: [1.03, 1] }, { duration: 900, easing: EASE });
-      enterContent(B, .35); extras(B);
-      const timer = setTimeout(finishLive, 800); live = () => { clearTimeout(timer); deck.dataset.mode = ''; };
+      sb.animate({ scale: [1.015, 1] }, { duration: 600, easing: EASE });
+      enterContent(B, .2); extras(B);
+      const timer = setTimeout(finishLive, 550); live = () => { clearTimeout(timer); deck.dataset.mode = ''; };
       return;
     }
-    enterContent(B, .25); extras(B);                                                    // plain
+    deck.dataset.last = 'plain'; enterContent(B, .06); extras(B);                       // plain
   };
-  const extrasReset = () => { token++; slides.forEach(settle); };
+  const extrasReset = () => { token++; slides.forEach(settle); document.querySelectorAll('.skel').forEach((k) => k.getAnimations().forEach((a) => a.cancel())); };
 
   /* ---- loading ---- */
   const imgsOf = (n) => Array.from(slides[n] ? slides[n].querySelectorAll('img') : []);
@@ -200,6 +204,12 @@
   });
   slides.forEach((s) => obs.observe(s, { attributes: true, attributeFilter: ['class'] }));
 
+  const FWD = new Set(['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter']);
+  const skipSeq = (e) => { if (!seqLive) return; e.stopImmediatePropagation(); e.stopPropagation(); e.preventDefault(); seqLive.skip(); };
+  document.addEventListener('keydown', (e) => { if (FWD.has(e.key) && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) skipSeq(e); }, true);
+  deck.addEventListener('click', (e) => { if (!e.target.closest('a, button') && e.clientX >= innerWidth / 3) skipSeq(e); }, true);
+  const nb = document.getElementById('next'); if (nb) nb.addEventListener('click', skipSeq, true);
+
   const boot = async () => {
     const first = [cur, cur + 1, cur + 2].filter((n) => n >= 0 && n < slides.length);
     const total = first.reduce((a, n) => a + imgsOf(n).length, 0) + 1; let done = 0;
@@ -207,9 +217,8 @@
     const jobs = first.flatMap((n) => imgsOf(n).map((im) => { const src = im.getAttribute('src'); warmed.add(src); const p = new Image(); p.src = src; return (p.decode ? p.decode() : Promise.resolve()).catch(() => {}).then(tick); }));
     jobs.push((document.fonts ? document.fonts.ready : Promise.resolve()).then(tick));
     await Promise.race([Promise.all(jobs), wait(5000)]);
-    await wait(350);
     if (pre) pre.classList.add('done');
-    enterContent(slides[cur], .35); extras(slides[cur]);
+    enterContent(slides[cur], .15); extras(slides[cur]);
     const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300));
     let k = 0; const next = () => { if (k >= slides.length) return; warm(k++).then(() => idle(next)); }; idle(next);
   };
