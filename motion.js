@@ -56,6 +56,11 @@
     walk(h);
   }));
 
+  slides.forEach((s) => s.querySelectorAll('[data-slot="num"]').forEach((p) => {
+    const t = p.textContent; p.textContent = '';
+    Array.from(t).forEach((c) => { const w = document.createElement('span'); w.className = 'ch'; w.style.display = 'inline-block'; w.textContent = c; p.appendChild(w); });
+  }));
+
   /* ---- entrances ---- */
   const skip = new WeakSet();
   const enterContent = (s, base, shared = new Set()) => {
@@ -64,6 +69,12 @@
     let t = 0;
     kids(s).forEach((el) => {
       if (shared.has(el)) return;
+      if (isImg(el) && el.dataset.fly) {
+        const [fx, fy] = el.dataset.fly.split(' ').map(Number), i = Array.from(el.parentNode.querySelectorAll('img[data-fly]')).indexOf(el);
+        el.animate({ opacity: [0, 1], translate: [`${fx}px ${fy}px`, '0 0'] }, { duration: 560, delay: base * 1000 + 140 + i * 70, easing: EASE, fill: 'backwards' });
+        return;
+      }
+      if (el.dataset.slot === 'num') { el.animate({ opacity: [0, 1], translate: ['-30px 0', '0 0'] }, { duration: 900, delay: base * 1000, easing: EASE, fill: 'backwards' }); return; }
       if (isImg(el)) {
         const rv = el.dataset.rv;
         if (rv && !el.dataset.skel) {
@@ -166,15 +177,56 @@
       hold(A, B, 650, () => an.forEach((a) => a.cancel()));
       return;
     }
-    if (pairs.length) { deck.dataset.last = 'continue';                                                                 // continuity: shared elements stay / glide
-      const shared = new Set(pairs.map((p) => p[1])), sharedA = new Set(pairs.map((p) => p[0])), an = [], bgBefore = sb.style.background;
+    const hasSlots = near && (kids(B).some((el) => el.dataset.slot || el.dataset.morph) && kids(A).some((el) => el.dataset.slot || el.dataset.morph));
+    if (pairs.length || hasSlots) { deck.dataset.last = 'continue';                                                      // continuity: shared elements stay / glide / swap
+      const shared = new Set(pairs.map((p) => p[1])), sharedA = new Set(pairs.map((p) => p[0])), an = [], undo = [], bgBefore = sb.style.background;
+      let hold_ms = 640;
       sb.style.background = 'transparent';
       pairs.forEach(([a, b]) => { a.style.visibility = 'hidden'; const dx = a.offsetLeft - b.offsetLeft, dy = a.offsetTop - b.offsetTop; if (dx || dy) an.push(b.animate({ translate: [`${dx}px ${dy}px`, '0 0'] }, { duration: 520, easing: EASE })); });
-      const bHasImg = kids(B).some((el) => isImg(el) && !shared.has(el));
+      /* slots: same place on both slides, new content (numeral digits roll, title words swap, body swaps) */
+      const aSlot = new Map(); kids(A).forEach((el) => { if (el.dataset.slot && !sharedA.has(el)) aSlot.set(el.dataset.slot, el); });
+      kids(B).forEach((b) => {
+        const k = b.dataset.slot, a = k && aSlot.get(k); if (!a || shared.has(b)) return;
+        sharedA.add(a); shared.add(b);
+        if (k === 'num') {
+          const ac = Array.from(a.querySelectorAll('.ch')), bc = Array.from(b.querySelectorAll('.ch'));
+          bc.forEach((c, i) => { const o = ac[i]; if (o && o.textContent === c.textContent) { o.style.visibility = 'hidden'; undo.push(() => (o.style.visibility = '')); return; }
+            if (o) an.push(o.animate({ opacity: [1, 0], translate: ['0 0', `0 ${-110 * dir}px`] }, { duration: 460, easing: EASE, fill: 'forwards' }));
+            an.push(c.animate({ opacity: [0, 1], translate: [`0 ${110 * dir}px`, '0 0'] }, { duration: 560, delay: 60, easing: EASE, fill: 'backwards' })); });
+          ac.slice(bc.length).forEach((o) => an.push(o.animate({ opacity: [1, 0] }, { duration: 300, fill: 'forwards' })));
+          hold_ms = Math.max(hold_ms, 700);
+        } else if (k === 'title') {
+          const aw = a.querySelectorAll('.wd'), bw = b.querySelectorAll('.wd');
+          aw.forEach((w, i) => an.push(w.animate({ opacity: [1, 0], translate: ['0 0', `0 ${-45 * dir}%`] }, { duration: 160, delay: Math.min(i * 14, 40), easing: 'ease-in', fill: 'forwards' })));
+          bw.forEach((w, i) => an.push(w.animate({ opacity: [0, 1], translate: [`0 ${45 * dir}%`, '0 0'] }, { duration: 480, delay: 190 + Math.min(i * 24, 120), easing: EASE, fill: 'backwards' })));
+          hold_ms = Math.max(hold_ms, 190 + 120 + 480 + 40);
+        } else {
+          an.push(a.animate({ opacity: [1, 0], translate: ['0 0', `0 ${-10 * dir}px`] }, { duration: 200, easing: 'ease-in', fill: 'forwards' }));
+          an.push(b.animate({ opacity: [0, 1], translate: [`0 ${14 * dir}px`, '0 0'] }, { duration: 500, delay: 230, easing: EASE, fill: 'backwards' }));
+          hold_ms = Math.max(hold_ms, 230 + 500 + 40);
+        }
+      });
+      /* morph: one visual becomes the next (same region, different picture) */
+      const aMorph = new Map(); kids(A).forEach((el) => { if (el.dataset.morph) aMorph.set(el.dataset.morph, el); });
+      kids(B).forEach((b) => {
+        const a = b.dataset.morph && aMorph.get(b.dataset.morph); if (!a) return;
+        sharedA.add(a); shared.add(b);
+        const ar = { x: a.offsetLeft, y: a.offsetTop, w: a.offsetWidth, h: a.offsetHeight }, br = { x: b.offsetLeft, y: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight };
+        const dx = (ar.x + ar.w / 2) - (br.x + br.w / 2), dy = (ar.y + ar.h / 2) - (br.y + br.h / 2), k = ar.w / br.w;
+        const MV = 'cubic-bezier(.45,0,.15,1)';
+        an.push(b.animate({ translate: [`${dx}px ${dy}px`, '0 0'], scale: [k, 1] }, { duration: 600, easing: MV, fill: 'backwards' }));
+        an.push(b.animate({ opacity: [0, 1, 1], offset: [0, .55, 1] }, { duration: 600, easing: 'ease-in-out', fill: 'backwards' }));
+        an.push(a.animate({ translate: ['0 0', `${-dx}px ${-dy}px`], scale: [1, 1 / k] }, { duration: 600, easing: MV, fill: 'forwards' }));
+        an.push(a.animate({ opacity: [1, 0, 0], offset: [0, .5, 1] }, { duration: 600, easing: 'ease-in-out', fill: 'forwards' }));
+        hold_ms = Math.max(hold_ms, 680);
+      });
+      /* things that fly (banners): leave along the same vector they arrive on */
+      kids(A).forEach((el, i) => { if (!el.dataset.fly || sharedA.has(el)) return; sharedA.add(el); const [fx, fy] = el.dataset.fly.split(' ').map(Number); an.push(el.animate({ opacity: [1, 0], translate: ['0 0', `${fx}px ${fy}px`] }, { duration: 320, delay: i * 40, easing: 'ease-in', fill: 'forwards' })); });
+      const bHasImg = kids(B).some((el) => isImg(el) && !shared.has(el) && !el.dataset.fly);
       kids(A).forEach((el) => { if (sharedA.has(el) || (isImg(el) && bHasImg)) return; an.push(el.animate({ opacity: [1, 0], translate: ['0 0', '0 -18px'] }, { duration: 220, easing: 'ease', fill: 'forwards' })); });
-      kids(B).forEach((el) => { if (isImg(el) && !shared.has(el) && !el.dataset.rv) { el.animate({ clipPath: [dir > 0 ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)', 'inset(0 0 0 0)'] }, { duration: 520, easing: WIPE, fill: 'backwards' }); } });
+      kids(B).forEach((el) => { if (isImg(el) && !shared.has(el) && !el.dataset.rv && !el.dataset.fly) { el.animate({ clipPath: [dir > 0 ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)', 'inset(0 0 0 0)'] }, { duration: 520, easing: WIPE, fill: 'backwards' }); } });
       enterContent(B, .04, shared); extras(B);
-      hold(A, B, 640, () => { an.forEach((a) => a.cancel()); pairs.forEach(([a]) => (a.style.visibility = '')); sb.style.background = bgBefore; });
+      hold(A, B, hold_ms, () => { an.forEach((a) => a.cancel()); undo.forEach((u) => u()); pairs.forEach(([a]) => (a.style.visibility = '')); sb.style.background = bgBefore; });
       return;
     }
     if (darkChange) { deck.dataset.last = 'dim';                                                                   // lights down / up
