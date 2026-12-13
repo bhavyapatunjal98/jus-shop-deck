@@ -224,12 +224,22 @@
       });
       /* reel: phone screens keep swiping up. The next one rises from the bottom while the last one exits off the top (reverse when going back) */
       if (reel) {
+        /* both screens travel inside the incoming stage, above its fixed backdrop, so the orange/black strip never moves or disappears */
         sharedA.add(rA); shared.add(rB);
-        const gA = kids(A).find((e) => e.dataset.reelbg), gB = kids(B).find((e) => e.dataset.reelbg);
-        if (gA) sharedA.add(gA); if (gB) { shared.add(gB); gB.style.visibility = 'hidden'; undo.push(() => (gB.style.visibility = '')); }
+        const gA = kids(A).find((e) => e.dataset.reelbg); if (gA) sharedA.add(gA);
+        const gB = kids(B).find((e) => e.dataset.reelbg); if (gB) shared.add(gB);
+        const cA = rA, home = rA.parentNode, nxt = rA.nextSibling; rB.before(cA);
+        /* no deck-level cross-fade for this pair: the incoming stage is solid at once and the outgoing one stays put, so the phones are never faded or nudged sideways */
+        B.style.transition = 'none'; B.style.opacity = '1'; B.style.transform = 'none';
+        A.style.transition = 'none'; A.style.opacity = '1'; A.style.transform = 'none'; A.style.visibility = 'visible';
+        undo.push(() => {
+          home.insertBefore(cA, nxt);
+          A.style.opacity = '0'; A.style.visibility = 'hidden';
+          requestAnimationFrame(() => requestAnimationFrame(() => { ['transition', 'opacity', 'transform', 'visibility'].forEach((k) => { A.style[k] = ''; B.style[k] = ''; }); }));
+        });
         const RV = 'cubic-bezier(.65,0,.2,1)';
         an.push(rB.animate({ translate: [`0 ${832 * dir}px`, '0 0'] }, { duration: 720, easing: RV, fill: 'backwards' }));
-        an.push(rA.animate({ translate: ['0 0', `0 ${-832 * dir}px`] }, { duration: 720, easing: RV, fill: 'forwards' }));
+        an.push(cA.animate({ translate: ['0 0', `0 ${-832 * dir}px`] }, { duration: 720, easing: RV, fill: 'forwards' }));
         hold_ms = Math.max(hold_ms, 780);
       }
       /* things that fly (banners): leave along the same vector they arrive on */
