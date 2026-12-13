@@ -159,7 +159,8 @@ ul { list-style: none; }
 .b25, .foot, .xh { letter-spacing: .036em; }
 
 /* Slide 05: how they think, four equal grey units with a supporting visual each */
-.pc { box-sizing: border-box; border-radius: 22px; background: #f4f4f4; padding: 18px 22px 24px; display: flex; flex-direction: column; }
-.pc svg { flex-shrink: 0; display: block; width: 100%; height: auto; margin: 0 0 18px; }
-.pc b { display: block; font: 600 26px/1.1 var(--f-display); color: #02060c; margin: 0 0 8px; }
-.pc span { display: block; font: 400 16px/1.4 var(--f-body); letter-spacing: .02em; color: rgba(2,6,12,.62); }
+.pc { box-sizing: border-box; border-radius: 22px; background: #f4f4f4; padding: 0 28px 0 18px; display: flex; flex-direction: row; align-items: center; gap: 22px; }
+.pc svg { flex-shrink: 0; display: block; width: 214px; height: auto; }
+.pc div { min-width: 0; }
+.pc b { display: block; font: 600 28px/1.1 var(--f-display); color: #02060c; margin: 0 0 8px; }
+.pc span { display: block; min-height: 48px; font: 400 17px/1.4 var(--f-body); letter-spacing: .02em; color: rgba(2,6,12,.62); }
