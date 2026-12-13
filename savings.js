@@ -15,7 +15,7 @@
           <div class="sw-strip sw-sl"><img src="img/sw-strip-red.svg" alt=""><img class="sw-fold" src="img/sw-fold.svg" alt=""><span class="sw-pr">₹225<small>/L</small></span></div>
           <img class="sw-glow" src="img/sw-glow.svg" alt="">
           <div class="sw-p sw-r"><img src="img/sw-just.webp" alt=""></div>
-          <div class="sw-strip sw-sr"><img src="img/sw-strip-green.svg" alt=""><img class="sw-fold" src="img/sw-fold.svg" alt=""><span class="sw-pr">₹111<small>/L</small></span></div>
+          <div class="sw-strip sw-sr"><img src="img/sw-strip-green.svg" alt=""><img class="sw-fold" src="img/sw-fold.svg" alt=""><span class="sw-pr">₹111<small>/L</small></span><i class="sw-shine"></i></div>
         </div>
         <div class="sw-mid"><b class="sw-top">BRANDED QUALITY</b><b class="sw-amt">₹<span>114</span></b><b class="sw-bot">KI BACHAT</b></div>
       </div>`;
@@ -50,18 +50,25 @@
       amtEl.textContent = fmt(from); raf = requestAnimationFrame(step);
     }
     function enter(from, to) {
-      drops.forEach((d, i) => A(d, [{ opacity: 0, translate: '0 -100px' }, { opacity: 1, translate: '0 0' }], { duration: 760, delay: i * 70, easing: BOUNCE }));
-      strips.forEach((s, i) => A(s, [{ opacity: 0, translate: '0 -26px' }, { opacity: 1, translate: '0 0' }], { duration: 520, delay: 160 + i * 70, easing: BOUNCE }));
-      A($('.sw-glow'), [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 120, easing: DEC });
-      count(from, to, 750, 300);
+      /* competitor lands first, Just+ follows, then the saving resolves */
+      A(drops[0], [{ opacity: 0, translate: '0 -100px' }, { opacity: 1, translate: '0 0' }], { duration: 760, delay: 0, easing: BOUNCE });
+      A(strips[0], [{ opacity: 0, translate: '0 -26px' }, { opacity: 1, translate: '0 0' }], { duration: 520, delay: 140, easing: BOUNCE });
+      A(drops[1], [{ opacity: 0, translate: '0 -100px' }, { opacity: 1, translate: '0 0' }], { duration: 760, delay: 320, easing: BOUNCE });
+      A(strips[1], [{ opacity: 0, translate: '0 -26px' }, { opacity: 1, translate: '0 0' }], { duration: 520, delay: 460, easing: BOUNCE });
+      A($('.sw-glow'), [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 440, easing: DEC });
+      count(from, to, 700, 760);
+      /* payoff: the number pops as it lands, a shine sweeps the green strip */
+      A($('.sw-amt'), [{ scale: 1 }, { scale: 1.07 }, { scale: 1 }], { duration: 420, delay: 760 + 700 - 60, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'none' });
+      const sh = $('.sw-shine');
+      A(sh, [{ translate: '-120% 0', opacity: 0 }, { opacity: 1, offset: .3 }, { translate: '140% 0', opacity: 0 }], { duration: 650, delay: 760 + 700, easing: 'ease-in-out' });
     }
     function cycle() {
       const out = live.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, easing: 'ease-in', fill: 'forwards' }); anims.push(out);
       later(250, () => { idx = (idx + 1) % SL.length; apply(idx); const f = shown; shown = SL[idx].v; out.cancel(); enter(f, shown); });
-      later(250 + 3600, cycle);
+      later(250 + 3300, cycle);
     }
     function reset() { stop(); idx = 0; apply(0); shown = SL[0].v; amtEl.textContent = fmt(shown); }
-    function start() { reset(); later(2200, cycle); }
+    function start() { reset(); later(2000, cycle); }
 
     const slide = root.closest('.slide'); let on = false;
     const sync = () => { const a = slide.classList.contains('is-active'); if (a && !on) { on = true; start(); } else if (!a && on) { on = false; reset(); } };

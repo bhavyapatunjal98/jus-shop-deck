@@ -240,3 +240,7 @@ ul { list-style: none; }
 .sw-p img.crop { inset: auto; left: 50%; width: auto; height: 172px; max-width: 150px; object-fit: contain; transform: translateX(-50%); }
 .sw-l img.crop { top: 34px; }
 .sw-r img.crop { top: 39.5px; }
+
+.sw-sr { overflow: hidden; border-radius: 6px; }
+.sw-shine { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: linear-gradient(100deg, transparent 35%, rgba(255,255,255,.38) 50%, transparent 65%); opacity: 0; pointer-events: none; translate: -120% 0; }
+.sw-amt { transform-origin: 50% 60%; }
