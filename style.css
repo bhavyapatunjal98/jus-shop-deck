@@ -284,3 +284,24 @@ ul { list-style: none; }
 .oa-b2 { background: linear-gradient(179.93deg, #fff .24%, #eaf6c8 6.12%, #e5f4bd 100.36%); border: 1px solid #e7f5c0; color: #24832e; }
 .oa-more { padding: 0; white-space: nowrap; }
 .oa-g { gap: 4px; } .oa-g b { margin-left: 3px; }
+
+/* slide 22: cart crouton (from CartCrouton.tsx) */
+.cr { display: flex; justify-content: center; align-items: flex-start; pointer-events: none; font-family: "Gilroy", system-ui, sans-serif; }
+.cr-pill { position: relative; height: 44px; box-sizing: border-box; display: flex; align-items: stretch; padding: 2px 16px 2px 2px; gap: 8px; border-radius: 22px; border: 2px solid #24832e; background: linear-gradient(90deg, #0c4f2e, #24832e); overflow: hidden; box-shadow: 0 12px 28px rgba(2,6,12,.1); opacity: 0; transform: translateY(84px); will-change: transform; }
+.cr-sv { display: flex; align-items: center; gap: 8px; padding: 0 8px 0 12px; background: rgba(22,26,31,.6); border-radius: 20px 6px 6px 20px; }
+.cr-lab { font: 700 12px/16px "Gilroy"; letter-spacing: 1.5px; color: rgba(249,236,242,.7); }
+.cr-rs { font: 500 18px/22px "Gilroy"; color: #e98cb8; margin-top: 2px; }
+.cr-digits { display: flex; gap: 2px; align-items: center; }
+.cr-d { width: 15px; height: 24px; overflow: hidden; background: #0c4f2e; border-radius: 1px; }
+.cr-d.first { border-radius: 3px 1px 1px 3px; } .cr-d.last { border-radius: 1px 3px 3px 1px; } .cr-d.first.last { border-radius: 3px; }
+.cr-d > div { transition: transform .55s cubic-bezier(.3,1.35,.5,1); }
+.cr-d i { display: block; width: 15px; height: 24px; line-height: 24px; text-align: center; font: 700 18px/24px "Gilroy"; font-style: normal; color: rgba(255,255,255,.92); }
+.cr-d.in { animation: crIn .35s ease both; } @keyframes crIn { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+.cr-cart { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cr-th { position: relative; height: 30px; display: block; }
+.cr-th b { position: absolute; top: 0; width: 30px; height: 30px; box-sizing: border-box; border-radius: 50%; background: #24832e; padding: 2px; animation: crIn .4s ease both; }
+.cr-th b span { display: block; width: 26px; height: 26px; border-radius: 50%; background: #fff center/contain no-repeat; }
+.cr-lbl { display: flex; flex-direction: column; gap: 1px; }
+.cr-t { display: flex; align-items: center; gap: 4px; font: 700 13px/16px "Gilroy"; letter-spacing: -.32px; color: rgba(255,255,255,.92); white-space: nowrap; }
+.cr-n { font: 500 10px/14px "Gilroy"; letter-spacing: -.15px; color: rgba(255,255,255,.92); white-space: nowrap; }
+.cr-shine { position: absolute; top: 0; bottom: 0; left: 0; width: 50px; transform: translateX(-80px) skewX(-18deg); opacity: 0; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.38), rgba(255,255,255,0)); pointer-events: none; }
