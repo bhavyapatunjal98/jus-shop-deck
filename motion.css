@@ -54,10 +54,11 @@ body.is-dark .counter { color: rgba(255,255,255,.62); text-shadow: none; }
 .wd { display: inline-block; }
 
 /* iPhone mock (cropped at the top, bleeds off the slide) */
-.phone { box-sizing: border-box; background: #050506; border: 2px solid #3a3a40; border-top: 0; padding: 0 10px 10px; border-radius: 0 0 66px 66px; box-shadow: 0 34px 60px -10px rgba(0,0,0,.28), 0 10px 22px rgba(0,0,0,.16), inset 0 -1px 0 rgba(255,255,255,.08); }
+.phone { box-sizing: border-box; background: #050506; border: 2px solid #3a3a40; border-top: 0; padding: 0 10px 10px; border-radius: 0 0 66px 66px;  }
 .phone__screen { width: 100%; height: 100%; border-radius: 0 0 54px 54px; overflow: hidden; background: #000; }
 .phone__screen video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .phone .pb { position: absolute; width: 4px; background: #2b2b30; border-radius: 2px; }
-.phone .pb-r { right: -6px; top: 232px; height: 92px; }
-.phone .pb-l1 { left: -6px; top: 172px; height: 50px; }
-.phone .pb-l2 { left: -6px; top: 236px; height: 50px; }
+.phone .pb-l0 { left: -6px; top: 46px; height: 30px; }
+.phone .pb-l1 { left: -6px; top: 108px; height: 58px; }
+.phone .pb-l2 { left: -6px; top: 182px; height: 58px; }
+.phone .pb-r { right: -6px; top: 132px; height: 96px; }

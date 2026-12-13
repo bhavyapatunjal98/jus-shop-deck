@@ -127,11 +127,11 @@
   const syncVideo = (n) => {
     const tk = ++vtok;
     vids.forEach((vs, i) => vs.forEach((v) => {
-      if (Math.abs(i - n) <= 1 && v.preload !== 'auto') { v.preload = 'auto'; v.load(); }
+      if (Math.abs(i - n) <= 2 && v.preload !== 'auto') { v.preload = 'auto'; v.load(); }
       if (i !== n) { v.pause(); return; }
       if (RM) return;
       try { v.currentTime = 0; } catch (e) {}
-      setTimeout(() => { if (tk === vtok) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } }, 280);
+      const p = v.play(); if (p && p.catch) p.catch(() => {});
     }));
   };
 
