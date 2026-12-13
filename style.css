@@ -288,7 +288,7 @@ ul { list-style: none; }
 .oa-g { gap: 4px; } .oa-g b { margin-left: 1px; }
 /* slide 22: cart crouton (from CartCrouton.tsx) */
 .cr { display: flex; justify-content: center; align-items: flex-start; pointer-events: none; font-family: "Gilroy", system-ui, sans-serif; }
-.cr-pill { position: relative; height: 44px; box-sizing: border-box; display: flex; align-items: stretch; padding: 2px 16px 2px 2px; gap: 8px; border-radius: 22px; border: 2px solid #24832e; background: linear-gradient(90deg, #0c4f2e, #24832e); overflow: hidden; box-shadow: 0 12px 28px rgba(2,6,12,.1); opacity: 0; transform: translateY(84px); will-change: transform; }
+.cr-pill { position: relative; height: 44px; box-sizing: border-box; display: flex; align-items: stretch; padding: 2px 16px 2px 2px; gap: 8px; border-radius: 22px; border: 2px solid #24832e; background: linear-gradient(90deg, #0c4f2e, #24832e); overflow: hidden; box-shadow: 0 12px 28px rgba(2,6,12,.1); }
 .cr-sv { display: flex; align-items: center; gap: 8px; padding: 0 8px 0 12px; background: rgba(22,26,31,.6); border-radius: 20px 6px 6px 20px; }
 .cr-lab { font: 700 12px/16px "Gilroy"; letter-spacing: 1.5px; color: rgba(249,236,242,.7); }
 .cr-rs { font: 500 18px/22px "Gilroy"; color: #e98cb8; margin-top: 2px; }
