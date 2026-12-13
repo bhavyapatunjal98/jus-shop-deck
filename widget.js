@@ -93,11 +93,12 @@
       if (state !== 'packed') setState('packed', { instant: true });
     }
 
-    function play() {
-      reset();
+    function play(soft) {
+      if (soft) { stop(); setState('packed'); } else reset();
       const seq = [[1800, 'onTheWay'], [3800, 'reachedLocation'], [5800, 'delivered']];
       seq.forEach(([t, s]) => later(t, () => setState(s)));
       later(7600, () => setRating(5, true));
+      later(10800, () => play(true));
     }
 
     cols.forEach((c) => c.addEventListener('click', () => { stop(); setState(MS_STATE[+c.dataset.i]); c.blur(); }));

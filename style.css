@@ -167,7 +167,7 @@ ul { list-style: none; }
 
 /* Slide 20: Jod TrackingWidget, live */
 .tw, .tw button { font-family: "Gilroy", system-ui, sans-serif; }
-.tw-card { width: 344px; box-sizing: border-box; background: #fff; border: 1px solid #ece7dd; border-radius: 12px; overflow: hidden; padding-bottom: 16px; display: flex; flex-direction: column; gap: 12px; }
+.tw-card { width: 344px; box-sizing: border-box; background: #fff; border: 0; border-radius: 12px; overflow: hidden; padding-bottom: 16px; display: flex; flex-direction: column; gap: 12px; }
 .tw-save { margin: 0 0 -6px; padding: 9px 16px; background: #eef9d3; border: 2px solid #fff; border-radius: 10px 10px 0 0; font: 500 12.5px/17px "Gilroy"; color: rgba(44,138,45,.82); }
 .tw-save b { font-weight: 700; color: #2c8a2d; }
 .tw-head { padding: 4px 16px 0; margin-top: 6px; }
