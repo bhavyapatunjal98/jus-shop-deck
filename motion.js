@@ -150,15 +150,15 @@
   };
   /* phone-screen reel: one strip holding every screen; the active slide just scrolls it to its screen */
   const rig = document.getElementById('rig'), strip = document.getElementById('rigStrip');
-  const RV = 'cubic-bezier(.65,0,.2,1)';
+  const RV = 'cubic-bezier(.65,0,.2,1)', OFF = rig ? JSON.parse(rig.dataset.offs) : [];
   const reelAt = (n) => { const k = slides[n] && slides[n].dataset.reelslide; return k == null ? -1 : +k; };
   const syncReel = (from, to, instant) => {
-    if (!rig) return; const a = reelAt(from), b = reelAt(to), y = b < 0 ? null : `translate3d(0, ${-832 * b}px, 0)`;
+    if (!rig) return; const a = reelAt(from), b = reelAt(to), y = b < 0 ? null : `translate3d(0, ${-OFF[b]}px, 0)`;
     if (b < 0) { rig.classList.remove('on'); return; }
     strip.style.transition = 'none';
     if (a < 0 || instant || RM) { strip.style.transform = y; if (!instant) rig.classList.add('on'); else rig.classList.add('on'); void strip.offsetWidth; return; }
-    strip.style.transform = `translate3d(0, ${-832 * a}px, 0)`; void strip.offsetWidth;
-    const d = Math.abs(b - a), ms = Math.min(720 + (d - 1) * 140, 1200);
+    strip.style.transform = `translate3d(0, ${-OFF[a]}px, 0)`; void strip.offsetWidth;
+    const dist = Math.abs(OFF[b] - OFF[a]), ms = Math.round(Math.min(Math.max(560 + dist * .2, 720), 1300));
     strip.style.transition = `transform ${ms}ms ${RV}`; strip.style.transform = y; rig.classList.add('on');
   };
   const transition = (from, to) => {
