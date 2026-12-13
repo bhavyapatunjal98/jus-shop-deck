@@ -1,11 +1,12 @@
 /* Order Delivered card on slide 22: calm looping replay, like the tracking widget.
    Icon pops, text rises, thumbnails stagger in, Buy it again gets a tap, then it fades and replays. */
 (() => {
+  const M = window.MOTION;
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const root = document.querySelector('.oa');
   if (!root || RM) return;
   const slide = root.closest('.slide');
-  const EASE = 'cubic-bezier(.2,.8,.2,1)', BOUNCE = 'cubic-bezier(.34,1.56,.64,1)';
+  const EASE = M.E.out, BOUNCE = M.E.spring;
   const q = (s) => root.querySelector(s);
   let timers = [], anims = [], on = false;
   const later = (ms, fn) => timers.push(setTimeout(fn, ms));
@@ -16,7 +17,7 @@
   function play() {
     A(q('.oa-bg'), [{ transform: 'rotate(0) scale(1)' }, { transform: 'rotate(-24deg) scale(1.1)', offset: .45 }, { transform: 'rotate(0) scale(1)' }], { duration: 1100, fill: 'none', easing: BOUNCE });
     A(q('.oa-disc'), [{ transform: 'scale(1)' }, { transform: 'scale(.86)', offset: .3 }, { transform: 'scale(1)' }], { duration: 700, fill: 'none', easing: BOUNCE });
-    A(q('.oa-tick'), [{ strokeDashoffset: 1, opacity: 0 }, { strokeDashoffset: 1, opacity: 1, offset: .01 }, { strokeDashoffset: 0, opacity: 1 }], { duration: 650, delay: 0, easing: 'cubic-bezier(.65,0,.35,1)' });
+    A(q('.oa-tick'), [{ strokeDashoffset: 1, opacity: 0 }, { strokeDashoffset: 1, opacity: 1, offset: .01 }, { strokeDashoffset: 0, opacity: 1 }], { duration: 650, delay: 0, easing: M.E.travel });
     later(4200, play);
   }
   root.addEventListener('click', () => { if (on) { stop(); play(); } });

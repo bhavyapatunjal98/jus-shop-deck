@@ -1,40 +1,54 @@
 /* Motion layer: shared elements, chapters, preloader, reveals. Loaded after style.css. */
-html, body { transition: background-color .6s ease; }
+/* ============================ MOTION TOKENS ============================
+   The whole deck moves from this one vocabulary (motion.js reads it too).
+   Curves   out     things arriving: quick start, long soft landing
+            travel  things moving across the stage (wipes, morphs, the reel)
+            in      things leaving: slow start, quick exit
+            spring  playful overshoot, inside live widgets only
+   Times    xs 160 micro | s 240 exits, fades | m 360 small moves | l 520 entrances | xl 640 stage moves | hero 900
+   Stagger  70ms between siblings   Distances  rise 14px (text) | shift 32px (slide) */
+:root {
+  --ease-out: cubic-bezier(.16,1,.3,1); --ease-travel: cubic-bezier(.65,0,.2,1); --ease-in: cubic-bezier(.4,0,1,1); --ease-spring: cubic-bezier(.34,1.4,.64,1);
+  --d-xs: 160ms; --d-s: 240ms; --d-m: 360ms; --d-l: 520ms; --d-xl: 640ms; --d-hero: 900ms;
+  --stagger: 70ms; --rise: 14px; --shift: 32px;
+  --ease: var(--ease-out);
+}
+html, body { transition: background-color var(--d-xl) var(--ease-travel); }
 /* slides travel a little further, direction follows is-before / is-active */
-.slide { transform: translateX(32px); transition: opacity .18s ease, transform .4s var(--ease), visibility 0s .4s; }
-.slide.is-before { transform: translateX(-32px); }
-.slide.is-active { transform: none; transition: opacity .3s ease .08s, transform .4s var(--ease), visibility 0s; }
+.slide { transform: translateX(var(--shift)); transition: opacity var(--d-xs) var(--ease-in), transform var(--d-m) var(--ease-out), visibility 0s var(--d-m); }
+.slide.is-before { transform: translateX(calc(var(--shift) * -1)); }
+.slide.is-active { transform: none; transition: opacity var(--d-s) var(--ease-out) 80ms, transform var(--d-m) var(--ease-out), visibility 0s; }
 .slide.is-gone { opacity: 0 !important; visibility: hidden !important; transition: none !important; }
 /* transition modes (set by motion.js) */
 .slide.is-in { z-index: 2; opacity: 1 !important; visibility: visible !important; transform: none !important; transition: none !important; }
 .slide.is-out { z-index: 1; opacity: 1 !important; visibility: visible !important; transform: none !important; transition: none !important; }
-[data-mode="dim"] .slide { transform: none !important; transition: opacity .2s ease, visibility 0s .2s !important; }
-[data-mode="dim"] .slide.is-active { transition: opacity .35s ease .2s, visibility 0s !important; }
+[data-mode="dim"] .slide { transform: none !important; transition: opacity var(--d-s) var(--ease-in), visibility 0s var(--d-s) !important; }
+[data-mode="dim"] .slide.is-active { transition: opacity var(--d-m) var(--ease-out) var(--d-s), visibility 0s !important; }
 
 /* preloader */
-#pre { position: fixed; inset: 0; z-index: 100; background: #fff; display: grid; place-items: center; transition: opacity .4s ease, visibility 0s .4s; }
+#pre { position: fixed; inset: 0; z-index: 100; background: #fff; display: grid; place-items: center; transition: opacity var(--d-m) var(--ease-out), visibility 0s var(--d-m); }
 #pre.done { opacity: 0; visibility: hidden; pointer-events: none; }
 #pre .pre__in { display: grid; justify-items: center; gap: 22px; opacity: 0; animation: preShow .35s ease .25s forwards; }
 @keyframes preShow { to { opacity: 1; } }
 #pre img { width: 96px; height: 96px; }
 #pre .pre__line { width: 120px; height: 3px; border-radius: 3px; background: rgba(0,0,0,.08); overflow: hidden; }
-#pre .pre__line i { display: block; height: 100%; width: 100%; background: var(--c-primary); transform: scaleX(.06); transform-origin: left; transition: transform .45s var(--ease); }
+#pre .pre__line i { display: block; height: 100%; width: 100%; background: var(--c-primary); transform: scaleX(.06); transform-origin: left; transition: transform var(--d-l) var(--ease-out); }
 
 /* chapter-aware progress */
 .progress { display: flex; gap: 3px; background: none; }
 .progress__bar { display: none; }
 .seg { position: relative; background: rgba(0,0,0,.07); overflow: hidden; }
-.seg > i { position: absolute; inset: 0; background: var(--c-primary); transform-origin: left; transform: scaleX(0); transition: transform .5s var(--ease); }
+.seg > i { position: absolute; inset: 0; background: var(--c-primary); transform-origin: left; transform: scaleX(0); transition: transform var(--d-l) var(--ease-out); }
 body.is-dark .seg { background: rgba(255,255,255,.14); }
 body.is-dark .counter { color: rgba(255,255,255,.62); text-shadow: none; }
 
 /* the call */
-.mt { transition: box-shadow .3s ease; }
+.mt { transition: box-shadow var(--d-s) var(--ease-out); }
 .mt.on { box-shadow: inset 0 0 0 2px #419dff; }
-.mq { transition: opacity .35s ease; }
+.mq { transition: opacity var(--d-m) var(--ease-out); }
 .seq .mq { opacity: 0; }
 .seq .mq.shown { opacity: 1; }
-.tdots { position: absolute; display: flex; gap: 6px; transform: translate(-50%,-50%); opacity: 0; transition: opacity .2s; pointer-events: none; }
+.tdots { position: absolute; display: flex; gap: 6px; transform: translate(-50%,-50%); opacity: 0; transition: opacity var(--d-xs) var(--ease-out); pointer-events: none; }
 .tdots.show { opacity: 1; }
 .tdots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.8); animation: tdot 1s ease-in-out infinite; }
 .tdots i:nth-child(2) { animation-delay: .15s; } .tdots i:nth-child(3) { animation-delay: .3s; }

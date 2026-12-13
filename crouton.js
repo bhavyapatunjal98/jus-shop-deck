@@ -1,5 +1,6 @@
 /* slide 22: the cart crouton adds items one after another: slides up, savings digits roll, the pill pulses and shines */
 (() => {
+  const M = window.MOTION;
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const T = [{ img: 'img/cr-cleaner.webp', size: 'auto 88%' }, { img: 'img/cr-ketchup.webp', size: 'auto 88%' }, { img: 'img/cr-oil.webp', size: '112%' }];
   const STEPS = [{ n: 1, s: 48 }, { n: 2, s: 122 }, { n: 3, s: 284 }];
@@ -28,7 +29,7 @@
       th.style.width = (34 + (n - 1) * 16) + 'px';
     };
     const showStep = (st, animate) => { setDigits(st.s, animate); setThumbs(st.n, animate); cnt.textContent = st.n + (st.n === 1 ? ' item' : ' items'); };
-    const pulse = () => { A(pill, [{ scale: 1 }, { scale: 1.04, offset: .3 }, { scale: 1 }], { duration: 480, easing: 'cubic-bezier(.3,1.3,.5,1)' }); A(shine, [{ opacity: 1, transform: 'translateX(-60px) skewX(-18deg)' }, { opacity: 1, transform: 'translateX(340px) skewX(-18deg)' }], { duration: 700, easing: 'ease-in-out' }).onfinish = () => { shine.style.opacity = 0; }; };
+    const pulse = () => { A(pill, [{ scale: 1 }, { scale: 1.04, offset: .3 }, { scale: 1 }], { duration: 480, easing: M.E.spring }); A(shine, [{ opacity: 1, transform: 'translateX(-60px) skewX(-18deg)' }, { opacity: 1, transform: 'translateX(340px) skewX(-18deg)' }], { duration: 700, easing: M.E.travel }).onfinish = () => { shine.style.opacity = 0; }; };
     const reset = () => { stop(); cols = []; digits.innerHTML = ''; th.innerHTML = ''; showStep(STEPS[0], false); };
     const final = () => { stop(); cols = []; digits.innerHTML = ''; th.innerHTML = ''; showStep(FIN, false); };
     const play = () => {
