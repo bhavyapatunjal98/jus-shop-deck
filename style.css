@@ -253,4 +253,4 @@ ul { list-style: none; }
 .rig.on { opacity: 1; visibility: visible; transition: opacity .45s var(--ease), visibility 0s; }
 .rig__bg { position: absolute; left: 0; top: 0; width: 606px; height: 832px; display: block; }
 .rig__strip { position: absolute; left: 0; top: 0; width: 606px; height: 8320px; will-change: transform; backface-visibility: hidden; transform: translate3d(0,0,0); }
-.rig__strip img { position: absolute; display: block; }
+.rig__strip img { position: absolute; display: block; border-radius: 30px; }
