@@ -157,3 +157,16 @@ ul { list-style: none; }
 .foot { left: 0; top: 762px; width: 1280px; height: 70px; display: flex; align-items: center; justify-content: center; font: 400 20px/1.3 var(--f-body); }
 /* Interim: Figma uses "Matter VF XH Regular" (wider cut). Until that font file is added, widen Matter Regular to match line breaks. */
 .b25, .foot, .xh { letter-spacing: .036em; }
+
+/* Slide 05: her psychology, a rising staircase of meaning */
+.psy { box-sizing: border-box; border-radius: 22px; padding: 22px 24px 24px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+.psy i { position: absolute; left: 24px; top: 8px; font: 600 80px/1 var(--f-display); font-style: normal; letter-spacing: -.02em; }
+.psy b { display: block; font: 600 27px/1.1 var(--f-display); margin: 0 0 8px; }
+.psy span { display: block; font: 400 17px/1.4 var(--f-body); letter-spacing: .02em; }
+.psy u { display: flex; gap: 6px; margin-top: 12px; text-decoration: none; }
+.psy u em { font: 500 14px/1 var(--f-body); font-style: normal; padding: 7px 11px; border-radius: 99px; background: rgba(192,53,0,.1); color: #c03500; }
+.psy1 { background: #f6f2ea; color: #02060c; } .psy1 i { color: #e6ddcc; } .psy1 span { color: rgba(2,6,12,.62); }
+.psy2 { background: #f3e4d3; color: #02060c; } .psy2 i { color: #e5cdb3; } .psy2 span { color: rgba(2,6,12,.62); }
+.psy3 { background: #f1cdb2; color: #02060c; } .psy3 i { color: #e3b18c; } .psy3 span { color: rgba(2,6,12,.66); }
+.psy4 { background: #c03500; color: #fff; } .psy4 i { color: rgba(255,255,255,.2); } .psy4 span { color: rgba(255,255,255,.82); }
+.psy4 u em { background: rgba(255,255,255,.16); color: #fff; }
