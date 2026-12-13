@@ -6,6 +6,9 @@
   const fmt = (n) => { const s = String(Math.max(0, Math.round(n))); if (s.length <= 3) return s; const l = s.slice(-3), r = s.slice(0, -3); return r.length <= 2 ? r + ',' + l : r.slice(0, -2) + ',' + r.slice(-2) + ',' + l; };
   const SMOOTH = 'cubic-bezier(.22,.61,.36,1)', BOUNCE = 'cubic-bezier(.34,1.56,.64,1)', DEC = 'cubic-bezier(0,0,.2,1)';
 
+  /* Ease.decelerate, cubic-bezier(0, 0, .2, 1), as in the app */
+  const bez = (x) => { let lo = 0, hi = 1, t = x; for (let i = 0; i < 24; i++) { t = (lo + hi) / 2; const bx = 3 * (1 - t) * t * t * .2 + t * t * t; if (bx < x) lo = t; else hi = t; } return 3 * (1 - t) * t * t * 1 + t * t * t; };
+
   function mount(root) {
     root.innerHTML = `
       <div class="sw-card">
@@ -46,7 +49,7 @@
     function count(from, to, ms, delay) {
       cancelAnimationFrame(raf);
       const t0 = performance.now() + delay;
-      const step = (t) => { const p = Math.max(0, Math.min(1, (t - t0) / ms)), e = 1 - Math.pow(1 - p, 3); amtEl.textContent = fmt(from + (to - from) * e); if (p < 1) raf = requestAnimationFrame(step); };
+      const step = (t) => { const p = Math.max(0, Math.min(1, (t - t0) / ms)), e = bez(p); amtEl.textContent = fmt(from + (to - from) * e); if (p < 1) raf = requestAnimationFrame(step); };
       amtEl.textContent = fmt(from); raf = requestAnimationFrame(step);
     }
     function enter(from, to) {
@@ -55,8 +58,7 @@
       rise(drops[0], 14, 0, 600); rise(strips[0], 8, 120, 520);
       rise(drops[1], 14, 300, 600); rise(strips[1], 8, 420, 520);
       A($('.sw-glow'), [{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 420, easing: SMOOTH });
-      A($('.sw-amt'), [{ opacity: 0.35 }, { opacity: 1 }], { duration: 500, delay: 700, easing: SMOOTH });
-      count(from, to, 900, 700);
+      count(from, to, 750, 300);
     }
     function cycle() {
       const out = live.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-in-out', fill: 'forwards' }); anims.push(out);
