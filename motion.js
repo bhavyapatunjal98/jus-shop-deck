@@ -252,10 +252,10 @@
     }
     if (darkChange) { deck.dataset.last = 'dim';                                                                   // lights change: the new slide rises over the old, which sinks back
       const up = dir > 0 ? '100% 0 0 0' : '0 0 100% 0', DIM = 'cubic-bezier(.7,0,.2,1)';
-      const an = [sb.animate({ clipPath: [`inset(${up})`, 'inset(0 0 0 0)'] }, { duration: 760, easing: DIM }),
-                  sa.animate({ translate: ['0 0', `0 ${-48 * dir}px`], scale: [1, .985], filter: ['brightness(1)', 'brightness(.7)'] }, { duration: 760, easing: DIM, fill: 'forwards' })];
-      enterContent(B, .34); extras(B);
-      hold(A, B, 800, () => an.forEach((x) => x.cancel()));
+      const an = [sb.animate({ clipPath: [`inset(${up})`, 'inset(0 0 0 0)'] }, { duration: 460, easing: DIM }),
+                  sa.animate({ translate: ['0 0', `0 ${-48 * dir}px`], scale: [1, .985], filter: ['brightness(1)', 'brightness(.7)'] }, { duration: 460, easing: DIM, fill: 'forwards' })];
+      enterContent(B, .16); extras(B);
+      hold(A, B, 500, () => an.forEach((x) => x.cancel()));
       return;
     }
     deck.dataset.last = 'plain'; enterContent(B, .06); extras(B);                       // plain
