@@ -57,7 +57,7 @@
       if (shared.has(el)) return;
       if (el.dataset.fly) {
         const [fx, fy] = el.dataset.fly.split(' ').map(Number), i = Array.from(el.parentNode.querySelectorAll('[data-fly]')).indexOf(el);
-        el.animate({ opacity: [0, 1], translate: [`${fx}px ${fy}px`, '0 0'] }, { duration: 560, delay: base * 1000 + 140 + i * 70, easing: EASE, fill: 'backwards' });
+        const dd = +el.dataset.d || 0, sc0 = el.dataset.sc; el.animate(sc0 ? { opacity: [0, 1], translate: [`${fx}px ${fy}px`, '0 0'], scale: [sc0, 1] } : { opacity: [0, 1], translate: [`${fx}px ${fy}px`, '0 0'] }, { duration: dd ? 700 : 560, delay: base * 1000 + 140 + (dd ? dd : i * 70), easing: EASE, fill: 'backwards' });
         return;
       }
       if (el.dataset.slot === 'num') { el.animate({ opacity: [0, 1], translate: ['-30px 0', '0 0'] }, { duration: 900, delay: base * 1000, easing: EASE, fill: 'backwards' }); return; }
