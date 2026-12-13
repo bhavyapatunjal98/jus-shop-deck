@@ -247,3 +247,6 @@ ul { list-style: none; }
 
 .sw-sr > img:first-child { transform: scaleY(-1); }
 .sw-sl .sw-fold { transform: scaleY(-1); }
+
+/* phone-screen reel (slides 33-42): the panel image is clipped to the phone so the backdrop stays still while screens swipe */
+[data-reel] { clip-path: inset(0 111px 0 90px); }
