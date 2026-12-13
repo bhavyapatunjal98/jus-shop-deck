@@ -104,20 +104,18 @@
   const runSeq = (s, tk) => {
     const tiles = Array.from(s.querySelectorAll('.mt')), qs = Array.from(s.querySelectorAll('.mq'));
     const dots = qs.map((q) => { let d = s.querySelector(`.tdots[data-i="${qs.indexOf(q)}"]`); if (!d) { d = document.createElement('div'); d.className = 'tdots'; d.dataset.i = qs.indexOf(q); d.innerHTML = '<i></i><i></i><i></i>'; d.style.left = q.style.left; d.style.top = q.style.top; q.after(d); } return d; });
-    seqLive = { tk, skip: () => { token++; finish(); seqLive = null; } };
     s.classList.add('seq'); qs.forEach((q) => q.classList.remove('shown')); tiles.forEach((t) => t.classList.remove('on'));
-    const finish = () => { s.classList.remove('seq'); qs.forEach((q) => q.classList.remove('shown')); tiles.forEach((t, k) => t.classList.toggle('on', k === tiles.length - 1)); dots.forEach((d) => d.classList.remove('show')); };
-    (async () => {
-      await wait(450);
-      for (let i = 0; i < qs.length; i++) {
-        if (tk !== token) return finish();
-        tiles.forEach((t, k) => t.classList.toggle('on', k === i));
-        dots[i].classList.add('show'); await wait(Math.min(260 + qs[i].textContent.length * 9, 620));
-        if (tk !== token) return finish();
-        dots[i].classList.remove('show'); qs[i].classList.add('shown'); await wait(i < qs.length - 1 ? 220 : 0);
-      }
-      finish(); seqLive = null;
-    })();
+    let i = -1, busy = null, timer = 0;
+    const finish = () => { clearTimeout(timer); s.classList.remove('seq'); qs.forEach((q) => q.classList.remove('shown')); tiles.forEach((t, k) => t.classList.toggle('on', k === tiles.length - 1)); dots.forEach((d) => d.classList.remove('show')); };
+    /* each forward press brings in the next person's quote; after the last one the next press moves on */
+    seqLive = { tk, skip: () => {
+      if (busy) { busy(); return; }
+      i++; if (i >= qs.length) { finish(); seqLive = null; return; }
+      tiles.forEach((t, k) => t.classList.toggle('on', k === i));
+      dots[i].classList.add('show');
+      const reveal = () => { clearTimeout(timer); busy = null; dots[i].classList.remove('show'); qs[i].classList.add('shown'); if (i === qs.length - 1) { seqLive = null; finish(); } };
+      busy = reveal; timer = setTimeout(() => { if (tk === token) reveal(); }, Math.min(260 + qs[i].textContent.length * 9, 620));
+    } };
   };
   const settle = (s) => { if (s.dataset.seq) { s.classList.remove('seq'); const t = s.querySelectorAll('.mt'); t.forEach((x, k) => x.classList.toggle('on', k === t.length - 1)); s.querySelectorAll('.tdots').forEach((d) => d.classList.remove('show')); } };
 
@@ -279,7 +277,7 @@
   slides.forEach((s) => obs.observe(s, { attributes: true, attributeFilter: ['class'] }));
 
   const FWD = new Set(['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter']);
-  const skipSeq = (e) => { if (!seqLive) return; e.stopImmediatePropagation(); e.stopPropagation(); e.preventDefault(); seqLive.skip(); };
+  const skipSeq = (e) => { if (!seqLive || seqLive.tk !== token) return; e.stopImmediatePropagation(); e.stopPropagation(); e.preventDefault(); seqLive.skip(); };
   document.addEventListener('keydown', (e) => { if (FWD.has(e.key) && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) skipSeq(e); }, true);
   deck.addEventListener('click', (e) => { if (!e.target.closest('a, button') && e.clientX >= innerWidth / 3) skipSeq(e); }, true);
   const nb = document.getElementById('next'); if (nb) nb.addEventListener('click', skipSeq, true);
