@@ -299,9 +299,9 @@ ul { list-style: none; }
 .cr-d i { display: block; width: 15px; height: 24px; line-height: 24px; text-align: center; font: 700 18px/24px "Gilroy"; font-style: normal; color: rgba(255,255,255,.92); }
 .cr-d.in { animation: crIn .35s ease both; } @keyframes crIn { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
 .cr-cart { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.cr-th { position: relative; height: 30px; display: block; }
-.cr-th b { position: absolute; top: 0; width: 30px; height: 30px; box-sizing: border-box; border-radius: 50%; background: #24832e; padding: 2px; animation: crIn .4s ease both; }
-.cr-th b span { display: block; width: 26px; height: 26px; border-radius: 50%; background: #fff center/contain no-repeat; }
+.cr-th { position: relative; height: 34px; display: block; }
+.cr-th b { position: absolute; top: 0; width: 34px; height: 34px; box-sizing: border-box; border-radius: 50%; background: #24832e; padding: 2px; animation: crIn .4s ease both; }
+.cr-th b span { display: block; width: 30px; height: 30px; border-radius: 50%; background: #fff center/contain no-repeat; }
 .cr-lbl { display: flex; flex-direction: column; gap: 1px; }
 .cr-t { display: flex; align-items: center; gap: 4px; font: 700 13px/16px "Gilroy"; letter-spacing: -.32px; color: rgba(255,255,255,.92); white-space: nowrap; }
 .cr-n { font: 500 10px/14px "Gilroy"; letter-spacing: -.15px; color: rgba(255,255,255,.92); white-space: nowrap; }

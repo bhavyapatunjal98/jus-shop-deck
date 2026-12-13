@@ -1,7 +1,7 @@
 /* slide 22: the cart crouton adds items one after another: slides up, savings digits roll, the pill pulses and shines */
 (() => {
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const T = [{ img: 'img/cr-cleaner.webp' }, { img: 'img/cr-ketchup.webp' }, { img: 'img/cr-oil.webp' }];
+  const T = [{ img: 'img/cr-cleaner.webp', size: 'auto 88%' }, { img: 'img/cr-ketchup.webp', size: 'auto 88%' }, { img: 'img/cr-oil.webp', size: '112%' }];
   const STEPS = [{ n: 1, s: 48 }, { n: 2, s: 122 }, { n: 3, s: 284 }];
   const FIN = STEPS[2];
   const init = () => document.querySelectorAll('.cr').forEach((root) => {
@@ -23,9 +23,9 @@
     };
     const setThumbs = (n, animate) => {
       const have = th.children.length;
-      for (let i = have; i < n; i++) { const b = document.createElement('b'); b.innerHTML = '<span></span>'; b.firstChild.style.backgroundImage = `url(${T[i].img})`; b.style.animation = animate ? '' : 'none'; th.appendChild(b); }
-      Array.from(th.children).forEach((b, i) => { b.style.left = (n - 1 - i) * 14 + 'px'; b.style.zIndex = i + 1; });   // newest on the left, on top
-      th.style.width = (30 + (n - 1) * 14) + 'px';
+      for (let i = have; i < n; i++) { const b = document.createElement('b'); b.innerHTML = '<span></span>'; b.firstChild.style.backgroundImage = `url(${T[i].img})`; b.firstChild.style.backgroundSize = T[i].size; b.style.animation = animate ? '' : 'none'; th.appendChild(b); }
+      Array.from(th.children).forEach((b, i) => { b.style.left = (n - 1 - i) * 16 + 'px'; b.style.zIndex = i + 1; });   // newest on the left, on top
+      th.style.width = (34 + (n - 1) * 16) + 'px';
     };
     const showStep = (st, animate) => { setDigits(st.s, animate); setThumbs(st.n, animate); cnt.textContent = st.n + (st.n === 1 ? ' item' : ' items'); };
     const pulse = () => { A(pill, [{ scale: 1 }, { scale: 1.04, offset: .3 }, { scale: 1 }], { duration: 480, easing: 'cubic-bezier(.3,1.3,.5,1)' }); A(shine, [{ opacity: 1, transform: 'translateX(-60px) skewX(-18deg)' }, { opacity: 1, transform: 'translateX(340px) skewX(-18deg)' }], { duration: 700, easing: 'ease-in-out' }).onfinish = () => { shine.style.opacity = 0; }; };
