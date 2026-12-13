@@ -164,10 +164,3 @@ ul { list-style: none; }
 .pc div { min-width: 0; }
 .pc b { display: block; font: 600 28px/1.1 var(--f-display); color: #02060c; margin: 0 0 8px; }
 .pc span { display: block; min-height: 48px; font: 400 17px/1.4 var(--f-body); letter-spacing: .02em; color: rgba(2,6,12,.62); }
-
-/* Slide 32: the grid dims, the winner lifts out, then it is tested at real home-screen sizes */
-.dimmat { background: rgba(2,22,18,.72); pointer-events: none; }
-.isz { display: flex; align-items: flex-end; gap: 26px; }
-.isz div { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.isz img { display: block; }
-.isz em { font: 500 12px/1 var(--f-body); font-style: normal; letter-spacing: .04em; color: rgba(255,255,255,.62); }
