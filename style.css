@@ -164,3 +164,50 @@ ul { list-style: none; }
 .pc div { min-width: 0; }
 .pc b { display: block; font: 600 28px/1.1 var(--f-display); color: #02060c; margin: 0 0 8px; }
 .pc span { display: block; min-height: 48px; font: 400 17px/1.4 var(--f-body); letter-spacing: .02em; color: rgba(2,6,12,.62); }
+
+/* Slide 20: Jod TrackingWidget, live */
+.tw { font-family: var(--f-body); }
+.tw-card { width: 344px; box-sizing: border-box; background: #fff; border: 1px solid #ece7dd; border-radius: 12px; overflow: hidden; padding-bottom: 16px; display: flex; flex-direction: column; gap: 12px; }
+.tw-save { margin: 0 0 -6px; padding: 9px 16px; background: #eef9d3; border: 2px solid #fff; border-radius: 10px 10px 0 0; font: 500 12.5px/17px var(--f-body); color: rgba(44,138,45,.82); }
+.tw-save b { font-weight: 700; color: #2c8a2d; }
+.tw-head { padding: 4px 16px 0; margin-top: 6px; }
+.tw-hc { display: flex; flex-direction: column; gap: 5px; }
+.tw-title { font: 800 21px/1.15 var(--f-eyebrow); color: #1a1a1f; letter-spacing: -.005em; }
+.tw-g { color: #24832e; }
+.tw-sub { font: 500 12px/1.35 var(--f-body); color: #707070; letter-spacing: .01em; }
+.tw-body { position: relative; height: 62px; }
+.tw-track { position: absolute; inset: 0; transition: opacity .3s ease, transform .4s cubic-bezier(.2,.8,.2,1); }
+.tw-bg, .tw-fill { position: absolute; top: 19px; height: 2px; }
+.tw-bg { left: 48px; right: 48px; background: #f9ecf2; }
+.tw-fill { left: 48px; width: 48px; background: #2c8a2d; transition: width .75s cubic-bezier(.4,0,.2,1); border-radius: 1px; }
+.tw-nodes { position: relative; display: flex; }
+.tw-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent; }
+.tw-slot { position: relative; width: 40px; height: 40px; transition: transform .18s ease; }
+.tw-col:active .tw-slot { transform: scale(.9); }
+.tw-l { position: absolute; inset: 0; display: block; transition: opacity .28s ease var(--d, 0ms), transform .55s cubic-bezier(.34,1.56,.64,1) var(--d, 0ms); }
+.tw-l svg { display: block; width: 40px; height: 40px; }
+.tw-chk { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.tw-chk svg { width: 18px; height: 18px; }
+.tw-off { opacity: 1; transform: scale(1); }
+.tw-on { opacity: 0; transform: scale(.7) rotate(-40deg); }
+.is-on .tw-off { opacity: 0; transform: scale(.75); }
+.is-on .tw-on { opacity: 1; transform: none; }
+.tw-ring { position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: rgba(214,118,169,.32); opacity: 0; }
+.next .tw-ring { animation: twp 1.9s ease-out infinite; }
+@keyframes twp { 0% { transform: scale(1); opacity: .75; } 70%, 100% { transform: scale(2); opacity: 0; } }
+.tw-lab { font: 500 12px/14px var(--f-body); color: #9b9b9b; letter-spacing: .01em; transition: color .3s ease var(--d, 0ms); }
+.is-on .tw-lab { color: #1a1a1f; }
+.tw-stars { position: absolute; inset: 0; display: flex; align-items: center; gap: 6px; padding: 0 16px; opacity: 0; pointer-events: none; }
+.tw-star { position: relative; width: 44px; height: 44px; background: none; border: 0; padding: 0; cursor: pointer; transition: transform .18s ease; -webkit-tap-highlight-color: transparent; }
+.tw-star:hover { transform: scale(1.1); } .tw-star:active { transform: scale(.92); }
+.tw-s-off, .tw-s-on { position: absolute; inset: 0; display: block; }
+.tw-s-off svg, .tw-s-on svg { display: block; width: 44px; height: 44px; }
+.tw-s-on { opacity: 0; transform: scale(.35) rotate(-50deg); transition: opacity .2s ease var(--d, 0ms), transform .55s cubic-bezier(.34,1.56,.64,1) var(--d, 0ms); }
+.tw-star.on .tw-s-on { opacity: 1; transform: none; }
+.is-del .tw-track { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+.is-del .tw-stars { opacity: 1; pointer-events: auto; transition: opacity .3s ease .12s; }
+.is-del .tw-star { animation: twpop .6s cubic-bezier(.34,1.56,.64,1) both; }
+.is-del .tw-star:nth-child(2) { animation-delay: .07s; } .is-del .tw-star:nth-child(3) { animation-delay: .14s; } .is-del .tw-star:nth-child(4) { animation-delay: .21s; } .is-del .tw-star:nth-child(5) { animation-delay: .28s; }
+@keyframes twpop { from { opacity: 0; transform: translateY(10px) scale(.4); } to { opacity: 1; transform: none; } }
+.no-tr * { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .tw * { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
