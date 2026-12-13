@@ -241,21 +241,19 @@
         hold_ms = Math.max(hold_ms, 680);
       });
       /* things that fly (banners): leave along the same vector they arrive on */
-      kids(A).forEach((el, i) => { if (!el.dataset.fly || sharedA.has(el)) return; sharedA.add(el); const [fx, fy] = el.dataset.fly.split(' ').map(Number); an.push(el.animate({ opacity: [1, 0] }, { duration: 200, easing: 'ease-out', fill: 'forwards' })); });
-      const aFly = kids(A).some((el) => el.dataset.fly);
+      kids(A).forEach((el, i) => { if (!el.dataset.fly || sharedA.has(el)) return; sharedA.add(el); const [fx, fy] = el.dataset.fly.split(' ').map(Number); if (el.dataset.exit === 'fade') { an.push(el.animate({ opacity: [1, 0] }, { duration: 200, easing: 'ease-out', fill: 'forwards' })); return; } an.push(el.animate({ opacity: [1, 0], translate: ['0 0', `${fx}px ${fy}px`] }, { duration: 320, delay: i * 40, easing: 'ease-in', fill: 'forwards' })); });
       const bHasImg = kids(B).some((el) => isImg(el) && !shared.has(el) && !el.dataset.fly);
       kids(A).forEach((el) => { if (sharedA.has(el) || (isImg(el) && bHasImg)) return; an.push(el.animate({ opacity: [1, 0], translate: ['0 0', '0 -18px'] }, { duration: 220, easing: 'ease', fill: 'forwards' })); });
-      kids(B).forEach((el) => { if (isImg(el) && !shared.has(el) && !el.dataset.rv && !el.dataset.fly) { el.animate({ clipPath: [dir > 0 ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)', 'inset(0 0 0 0)'] }, { duration: 520, delay: aFly ? 100 : 0, easing: WIPE, fill: 'backwards' }); } });
+      kids(B).forEach((el) => { if (isImg(el) && !shared.has(el) && !el.dataset.rv && !el.dataset.fly) { el.animate({ clipPath: [dir > 0 ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)', 'inset(0 0 0 0)'] }, { duration: 520, easing: WIPE, fill: 'backwards' }); } });
       enterContent(B, .04, shared); extras(B);
       hold(A, B, hold_ms, () => { an.forEach((a) => a.cancel()); undo.forEach((u) => u()); pairs.forEach(([a]) => (a.style.visibility = '')); sb.style.background = bgBefore; });
       return;
     }
-    if (darkChange) { deck.dataset.last = 'dim';                                                                   // lights change: the new slide rises over the old, which sinks back
-      const up = dir > 0 ? '100% 0 0 0' : '0 0 100% 0', DIM = 'cubic-bezier(.7,0,.2,1)';
-      const an = [sb.animate({ clipPath: [`inset(${up})`, 'inset(0 0 0 0)'] }, { duration: 460, easing: DIM }),
-                  sa.animate({ translate: ['0 0', `0 ${-48 * dir}px`], scale: [1, .985], filter: ['brightness(1)', 'brightness(.7)'] }, { duration: 460, easing: DIM, fill: 'forwards' })];
-      enterContent(B, .16); extras(B);
-      hold(A, B, 500, () => an.forEach((x) => x.cancel()));
+    if (darkChange) { deck.dataset.last = 'dim';                                                                   // lights down / up
+      deck.dataset.mode = 'dim';
+      sb.animate({ scale: [1.015, 1] }, { duration: 600, easing: EASE });
+      enterContent(B, .2); extras(B);
+      const timer = setTimeout(finishLive, 550); live = () => { clearTimeout(timer); deck.dataset.mode = ''; };
       return;
     }
     deck.dataset.last = 'plain'; enterContent(B, .06); extras(B);                       // plain
