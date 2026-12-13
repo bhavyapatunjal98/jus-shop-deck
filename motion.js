@@ -241,11 +241,11 @@
         hold_ms = Math.max(hold_ms, 680);
       });
       /* things that fly (banners): leave along the same vector they arrive on */
-      kids(A).forEach((el, i) => { if (!el.dataset.fly || sharedA.has(el)) return; sharedA.add(el); const [fx, fy] = el.dataset.fly.split(' ').map(Number); an.push(el.animate({ opacity: [1, 0], translate: ['0 0', `${fx}px ${fy}px`] }, { duration: 280, delay: i * 25, easing: 'ease-in', fill: 'forwards' })); });
+      kids(A).forEach((el, i) => { if (!el.dataset.fly || sharedA.has(el)) return; sharedA.add(el); const [fx, fy] = el.dataset.fly.split(' ').map(Number); an.push(el.animate({ opacity: [1, 0] }, { duration: 200, easing: 'ease-out', fill: 'forwards' })); });
       const aFly = kids(A).some((el) => el.dataset.fly);
       const bHasImg = kids(B).some((el) => isImg(el) && !shared.has(el) && !el.dataset.fly);
       kids(A).forEach((el) => { if (sharedA.has(el) || (isImg(el) && bHasImg)) return; an.push(el.animate({ opacity: [1, 0], translate: ['0 0', '0 -18px'] }, { duration: 220, easing: 'ease', fill: 'forwards' })); });
-      kids(B).forEach((el) => { if (isImg(el) && !shared.has(el) && !el.dataset.rv && !el.dataset.fly) { el.animate({ clipPath: [dir > 0 ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)', 'inset(0 0 0 0)'] }, { duration: 520, delay: aFly ? 150 : 0, easing: WIPE, fill: 'backwards' }); } });
+      kids(B).forEach((el) => { if (isImg(el) && !shared.has(el) && !el.dataset.rv && !el.dataset.fly) { el.animate({ clipPath: [dir > 0 ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)', 'inset(0 0 0 0)'] }, { duration: 520, delay: aFly ? 100 : 0, easing: WIPE, fill: 'backwards' }); } });
       enterContent(B, .04, shared); extras(B);
       hold(A, B, hold_ms, () => { an.forEach((a) => a.cancel()); undo.forEach((u) => u()); pairs.forEach(([a]) => (a.style.visibility = '')); sb.style.background = bgBefore; });
       return;
