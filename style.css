@@ -223,7 +223,7 @@ ul { list-style: none; }
 .sw-live { position: absolute; inset: 0; }
 .sw-p img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .sw-l { left: -25.4px; top: 51px; width: 220.9px; height: 255.3px; }
-.sw-r { left: 297.9px; top: 45.5px; width: 224.2px; height: 257px; }
+.sw-r { left: 302.9px; top: 45.5px; width: 224.2px; height: 257px; }
 .sw-glow { left: 319.44px; top: 80px; width: 192.72px; height: 191.4px; }
 .sw-strip { width: 114.92px; height: 70px; }
 .sw-strip img { position: absolute; left: 0; top: 0; width: 114.92px; height: 70px; }
