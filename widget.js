@@ -89,23 +89,22 @@
 
     function reset() {
       stop(); cancelAnimationFrame(raf);
-      card.classList.add('no-tr'); setState('confirmed', { instant: true }); setRating(0); void card.offsetWidth; card.classList.remove('no-tr');
-      if (state !== 'confirmed') setState('confirmed', { instant: true });
+      card.classList.add('no-tr'); setState('packed', { instant: true }); setRating(0); void card.offsetWidth; card.classList.remove('no-tr');
+      if (state !== 'packed') setState('packed', { instant: true });
     }
 
     function play() {
       reset();
-      tween(amt, 0, 367, 1000);
-      const seq = [[1500, 'packed'], [3400, 'onTheWay'], [5300, 'reachedLocation'], [7400, 'delivered']];
+      const seq = [[1800, 'onTheWay'], [3800, 'reachedLocation'], [5800, 'delivered']];
       seq.forEach(([t, s]) => later(t, () => setState(s)));
-      later(9000, () => setRating(5, true));
+      later(7600, () => setRating(5, true));
     }
 
     cols.forEach((c) => c.addEventListener('click', () => { stop(); setState(MS_STATE[+c.dataset.i]); c.blur(); }));
     stars.forEach((b) => b.addEventListener('click', () => { stop(); setRating(+b.dataset.n, true); b.blur(); }));
 
     const slide = root.closest('.slide');
-    const sync = () => { if (slide.classList.contains('is-active')) { if (!root._on) { root._on = true; stop(); later(1100, play); } } else if (root._on) { root._on = false; reset(); } };
+    const sync = () => { if (slide.classList.contains('is-active')) { if (!root._on) { root._on = true; stop(); later(1200, play); } } else if (root._on) { root._on = false; reset(); } };
     new MutationObserver(sync).observe(slide, { attributes: true, attributeFilter: ['class'] });
     reset(); sync();
   }
