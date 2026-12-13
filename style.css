@@ -236,3 +236,7 @@ ul { list-style: none; }
 .sw-top { top: 47.7px; font-size: 19.3px; line-height: 26px; }
 .sw-amt { top: 75px; font-size: 88.4px; line-height: 96px; color: #24832e !important; letter-spacing: -.02em; }
 .sw-bot { top: 166.2px; font-size: 34.8px; line-height: 40px; }
+
+.sw-p img.crop { inset: auto; left: 50%; width: auto; height: 172px; max-width: 150px; object-fit: contain; transform: translateX(-50%); }
+.sw-l img.crop { top: 34px; }
+.sw-r img.crop { top: 39.5px; }
