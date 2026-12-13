@@ -306,3 +306,11 @@ ul { list-style: none; }
 .cr-t { display: flex; align-items: center; gap: 4px; font: 700 13px/16px "Gilroy"; letter-spacing: -.32px; color: rgba(255,255,255,.92); white-space: nowrap; }
 .cr-n { font: 500 10px/14px "Gilroy"; letter-spacing: -.15px; color: rgba(255,255,255,.92); white-space: nowrap; }
 .cr-shine { position: absolute; top: 0; bottom: 0; left: 0; width: 50px; transform: translateX(-80px) skewX(-18deg); opacity: 0; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.38), rgba(255,255,255,0)); pointer-events: none; }
+
+/* slide 31: shimmer over the charges band, looping pinch on the Jus+ Promise hand */
+.shim { position: absolute; display: block; overflow: hidden; pointer-events: none; }
+.shim::after { content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 38%; background: linear-gradient(100deg, transparent 0, rgba(255,255,255,.85) 50%, transparent 100%); transform: translateX(-130%) skewX(-18deg); animation: shim 3.6s var(--ease-travel) 1.4s infinite; }
+@keyframes shim { 0% { transform: translateX(-130%) skewX(-18deg); } 38%, 100% { transform: translateX(330%) skewX(-18deg); } }
+.hand { transform-origin: 50% 80%; animation: pinch 3.2s var(--ease-out) 1.6s infinite; }
+@keyframes pinch { 0%, 52%, 100% { transform: none; } 10% { transform: rotate(-9deg) translateY(-3px) scale(1.05); } 20% { transform: rotate(3deg) scale(.93); } 30% { transform: rotate(-4deg) translateY(-1px) scale(1.04); } 40% { transform: rotate(0) scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .shim::after, .hand { animation: none; } }
