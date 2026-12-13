@@ -248,9 +248,9 @@ ul { list-style: none; }
 .sw-sr > img:first-child { transform: scaleY(-1); }
 .sw-sl .sw-fold { transform: scaleY(-1); }
 
-/* phone-screen reel (slides 33-42): the panel image is clipped to the phone so the backdrop stays still while screens swipe */
-
-
-[data-reel] { will-change: transform; backface-visibility: hidden; }
-
-.slide.is-warm:not(.is-active) { visibility: visible; opacity: .001; pointer-events: none; transition: none; }
+/* phone-screen reel (slides 33-42): one tall strip of every screen, scrolled screen by screen over a fixed backdrop */
+.rig { z-index: 3; pointer-events: none; background: transparent; opacity: 0; visibility: hidden; transition: opacity .45s var(--ease), visibility 0s .45s; width: 606px; margin-left: calc(var(--stage-w) / -2); transform-origin: 640px 50%; }
+.rig.on { opacity: 1; visibility: visible; transition: opacity .45s var(--ease), visibility 0s; }
+.rig__bg { position: absolute; left: 0; top: 0; width: 606px; height: 832px; display: block; }
+.rig__strip { position: absolute; left: 0; top: 0; width: 606px; height: 8320px; will-change: transform; backface-visibility: hidden; transform: translate3d(0,0,0); }
+.rig__strip img { position: absolute; display: block; }

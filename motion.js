@@ -148,10 +148,21 @@
     const timer = setTimeout(finishLive, ms);
     live = () => { clearTimeout(timer); undo(); A.classList.add('is-gone'); A.classList.remove('is-out'); B.classList.remove('is-in'); deck.dataset.mode = ''; requestAnimationFrame(() => requestAnimationFrame(() => A.classList.remove('is-gone'))); };
   };
-  /* keep the neighbouring phone screens rendered (invisible) so the swipe never waits on decode or raster */
-  const warmNear = (n) => slides.forEach((s, i) => s.classList.toggle('is-warm', Math.abs(i - n) === 1 && !!s.querySelector('[data-reel]') && !!slides[n].querySelector('[data-reel]')));
+  /* phone-screen reel: one strip holding every screen; the active slide just scrolls it to its screen */
+  const rig = document.getElementById('rig'), strip = document.getElementById('rigStrip');
+  const RV = 'cubic-bezier(.65,0,.2,1)';
+  const reelAt = (n) => { const k = slides[n] && slides[n].dataset.reelslide; return k == null ? -1 : +k; };
+  const syncReel = (from, to, instant) => {
+    if (!rig) return; const a = reelAt(from), b = reelAt(to), y = b < 0 ? null : `translate3d(0, ${-832 * b}px, 0)`;
+    if (b < 0) { rig.classList.remove('on'); return; }
+    strip.style.transition = 'none';
+    if (a < 0 || instant || RM) { strip.style.transform = y; if (!instant) rig.classList.add('on'); else rig.classList.add('on'); void strip.offsetWidth; return; }
+    strip.style.transform = `translate3d(0, ${-832 * a}px, 0)`; void strip.offsetWidth;
+    const d = Math.abs(b - a), ms = Math.min(720 + (d - 1) * 140, 1200);
+    strip.style.transition = `transform ${ms}ms ${RV}`; strip.style.transform = y; rig.classList.add('on');
+  };
   const transition = (from, to) => {
-    finishLive(); extrasReset(); warmNear(to);
+    finishLive(); extrasReset(); syncReel(from, to);
     slides[to].classList.remove('is-gone');
     const dir = to > from ? 1 : -1, A = slides[from], B = slides[to];
     paintChrome(to); paintBody(to);
@@ -168,6 +179,7 @@
       const [x, y] = B.dataset.launch.split(' ').map(Number), shared = new Set(pairs.map((p) => p[1])), an = [];
       pairs.forEach(([a, b]) => { a.style.visibility = 'hidden'; const dx = a.offsetLeft - b.offsetLeft, dy = a.offsetTop - b.offsetTop; if (dx || dy) an.push(b.animate({ translate: [`${dx}px ${dy}px`, '0 0'] }, { duration: 600, easing: EASE })); });
       an.push(sb.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(1500px at ${x}px ${y}px)`] }, { duration: 780, easing: 'cubic-bezier(.5,0,.15,1)' }));
+      if (rig && reelAt(to) >= 0) an.push(rig.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(1500px at ${x}px ${y}px)`] }, { duration: 780, easing: 'cubic-bezier(.5,0,.15,1)' }));
       an.push(sa.animate({ scale: [1, .97] }, { duration: 780, easing: 'ease', fill: 'forwards' }));
       enterContent(B, .3, shared); extras(B, 300);
       hold(A, B, 820, () => { an.forEach((a) => a.cancel()); pairs.forEach(([a]) => (a.style.visibility = '')); });
@@ -180,9 +192,9 @@
       hold(A, B, 650, () => an.forEach((a) => a.cancel()));
       return;
     }
-    const rA = near && kids(A).find((e) => e.dataset.reel), rB = near && kids(B).find((e) => e.dataset.reel), reel = !!(rA && rB);
+    const reel = false;
     const hasSlots = near && (kids(B).some((el) => el.dataset.slot || el.dataset.morph) && kids(A).some((el) => el.dataset.slot || el.dataset.morph));
-    if (pairs.length || hasSlots || reel) { deck.dataset.last = 'continue';                                                      // continuity: shared elements stay / glide / swap
+    if (pairs.length || hasSlots) { deck.dataset.last = 'continue';                                                      // continuity: shared elements stay / glide / swap
       const shared = new Set(pairs.map((p) => p[1])), sharedA = new Set(pairs.map((p) => p[0])), an = [], undo = [], bgBefore = sb.style.background;
       let hold_ms = 640;
       sb.style.background = 'transparent';
@@ -224,32 +236,12 @@
         an.push(a.animate({ opacity: [1, 0, 0], offset: [0, .5, 1] }, { duration: 600, easing: 'ease-in-out', fill: 'forwards' }));
         hold_ms = Math.max(hold_ms, 680);
       });
-      /* reel: phone screens keep swiping up. The next one rises from the bottom while the last one exits off the top (reverse when going back) */
-      if (reel) {
-        /* both screens travel inside the incoming stage, above its fixed backdrop, so the orange/black strip never moves or disappears */
-        sharedA.add(rA); shared.add(rB);
-        const gA = kids(A).find((e) => e.dataset.reelbg); if (gA) sharedA.add(gA);
-        const gB = kids(B).find((e) => e.dataset.reelbg); if (gB) shared.add(gB);
-        const cA = rA, home = rA.parentNode, nxt = rA.nextSibling; rB.before(cA);
-        /* no deck-level cross-fade for this pair: the incoming stage is solid at once and the outgoing one stays put, so the phones are never faded or nudged sideways */
-        B.style.transition = 'none'; B.style.opacity = '1'; B.style.transform = 'none';
-        A.style.transition = 'none'; A.style.opacity = '1'; A.style.transform = 'none'; A.style.visibility = 'visible';
-        undo.push(() => {
-          home.insertBefore(cA, nxt);
-          A.style.opacity = '0'; A.style.visibility = 'hidden';
-          requestAnimationFrame(() => requestAnimationFrame(() => { ['transition', 'opacity', 'transform', 'visibility'].forEach((k) => { A.style[k] = ''; B.style[k] = ''; }); }));
-        });
-        const RV = 'cubic-bezier(.65,0,.2,1)';
-        an.push(rB.animate({ transform: [`translate3d(0, ${832 * dir}px, 0)`, 'translate3d(0, 0, 0)'] }, { duration: 720, easing: RV, fill: 'backwards' }));
-        an.push(cA.animate({ transform: ['translate3d(0, 0, 0)', `translate3d(0, ${-832 * dir}px, 0)`] }, { duration: 720, easing: RV, fill: 'forwards' }));
-        hold_ms = Math.max(hold_ms, 780);
-      }
       /* things that fly (banners): leave along the same vector they arrive on */
       kids(A).forEach((el, i) => { if (!el.dataset.fly || sharedA.has(el)) return; sharedA.add(el); const [fx, fy] = el.dataset.fly.split(' ').map(Number); an.push(el.animate({ opacity: [1, 0], translate: ['0 0', `${fx}px ${fy}px`] }, { duration: 320, delay: i * 40, easing: 'ease-in', fill: 'forwards' })); });
       const bHasImg = kids(B).some((el) => isImg(el) && !shared.has(el) && !el.dataset.fly);
       kids(A).forEach((el) => { if (sharedA.has(el) || (isImg(el) && bHasImg)) return; an.push(el.animate({ opacity: [1, 0], translate: ['0 0', '0 -18px'] }, { duration: 220, easing: 'ease', fill: 'forwards' })); });
       kids(B).forEach((el) => { if (isImg(el) && !shared.has(el) && !el.dataset.rv && !el.dataset.fly) { el.animate({ clipPath: [dir > 0 ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)', 'inset(0 0 0 0)'] }, { duration: 520, easing: WIPE, fill: 'backwards' }); } });
-      enterContent(B, .04, shared); if (!reel) extras(B);
+      enterContent(B, .04, shared); extras(B);
       hold(A, B, hold_ms, () => { an.forEach((a) => a.cancel()); undo.forEach((u) => u()); pairs.forEach(([a]) => (a.style.visibility = '')); sb.style.background = bgBefore; });
       return;
     }
@@ -268,12 +260,11 @@
   const imgsOf = (n) => !slides[n] ? [] : Array.from(slides[n].querySelectorAll('img')).concat(Array.from(slides[n].querySelectorAll('video[poster]')).map((v) => ({ getAttribute: () => v.getAttribute('poster') })));
   const warmed = new Set();
   const warm = (n) => Promise.all(imgsOf(n).map((im) => { const src = im.getAttribute('src'); if (warmed.has(src)) return null; warmed.add(src); const p = new Image(); p.src = src; return p.decode ? p.decode().catch(() => {}) : null; }));
-  const prefetch = (n) => { warm(n + 1); warm(n + 2); warm(n - 1);
-    [n - 1, n + 1].forEach((k) => { const im = slides[k] && slides[k].querySelector('[data-reel]'); if (im && im.decode) im.decode().catch(() => {}); }); };
+  const prefetch = (n) => { warm(n + 1); warm(n + 2); warm(n - 1); };
 
   const pre = document.getElementById('pre'), line = pre && pre.querySelector('i');
   let cur = slides.findIndex((s) => s.classList.contains('is-active'));
-  paintChrome(cur, true); paintBody(cur); warmNear(cur);
+  paintChrome(cur, true); paintBody(cur); syncReel(-1, cur, true);
   const obs = new MutationObserver(() => {
     const n = slides.findIndex((s) => s.classList.contains('is-active'));
     if (n < 0 || n === cur) return;
