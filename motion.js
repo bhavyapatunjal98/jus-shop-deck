@@ -238,9 +238,9 @@
         const ar = { x: a.offsetLeft, y: a.offsetTop, w: a.offsetWidth, h: a.offsetHeight }, br = { x: b.offsetLeft, y: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight };
         const dx = (ar.x + ar.w / 2) - (br.x + br.w / 2), dy = (ar.y + ar.h / 2) - (br.y + br.h / 2), k = ar.w / br.w;
         
-        an.push(b.animate({ translate: [`${dx}px ${dy}px`, '0 0'], scale: [k, 1] }, { duration: D.xl, easing: MV, fill: 'backwards' }));
+        an.push(b.animate({ translate: [`${dx}px ${dy}px`, '0 0'], scale: [k, 1] }, { duration: D.xl, easing: WIPE, fill: 'backwards' }));
         an.push(b.animate({ opacity: [0, 1, 1], offset: [0, .55, 1] }, { duration: D.xl, easing: WIPE, fill: 'backwards' }));
-        an.push(a.animate({ translate: ['0 0', `${-dx}px ${-dy}px`], scale: [1, 1 / k] }, { duration: D.xl, easing: MV, fill: 'forwards' }));
+        an.push(a.animate({ translate: ['0 0', `${-dx}px ${-dy}px`], scale: [1, 1 / k] }, { duration: D.xl, easing: WIPE, fill: 'forwards' }));
         an.push(a.animate({ opacity: [1, 0, 0], offset: [0, .5, 1] }, { duration: D.xl, easing: WIPE, fill: 'forwards' }));
         hold_ms = Math.max(hold_ms, D.xl + 60);
       });
