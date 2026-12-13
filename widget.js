@@ -105,7 +105,7 @@
     stars.forEach((b) => b.addEventListener('click', () => { stop(); setRating(+b.dataset.n, true); b.blur(); }));
 
     const slide = root.closest('.slide');
-    const sync = () => { if (slide.classList.contains('is-active')) { if (!root._on) { root._on = true; stop(); later(1200, play); } } else if (root._on) { root._on = false; reset(); } };
+    const sync = () => { if (slide.classList.contains('is-active')) { if (!root._on) { root._on = true; stop(); if (window.__deckBack) { card.classList.add('no-tr'); setState('delivered', { instant: true }); setRating(5); void card.offsetWidth; card.classList.remove('no-tr'); } else later(1200, play); } } else if (root._on) { root._on = false; reset(); } };
     new MutationObserver(sync).observe(slide, { attributes: true, attributeFilter: ['class'] });
     reset(); sync();
   }

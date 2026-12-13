@@ -62,3 +62,6 @@ body.is-dark .counter { color: rgba(255,255,255,.62); text-shadow: none; }
 .phone .pb-l1 { left: -6px; top: 108px; height: 58px; }
 .phone .pb-l2 { left: -6px; top: 182px; height: 58px; }
 .phone .pb-r { right: -6px; top: 132px; height: 96px; }
+
+/* going back: no motion, just the finished slide */
+body.is-back, body.is-back *, body.is-back *::before, body.is-back *::after { transition: none !important; animation-duration: 0s !important; animation-delay: 0s !important; }

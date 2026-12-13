@@ -69,7 +69,7 @@
     function start() { reset(); later(2000, cycle); }
 
     const slide = root.closest('.slide'); let on = false;
-    const sync = () => { const a = slide.classList.contains('is-active'); if (a && !on) { on = true; start(); } else if (!a && on) { on = false; reset(); } };
+    const sync = () => { const a = slide.classList.contains('is-active'); if (a && !on) { on = true; if (window.__deckBack) reset(); else start(); } else if (!a && on) { on = false; reset(); } };
     new MutationObserver(sync).observe(slide, { attributes: true, attributeFilter: ['class'] });
     if (RM) return; sync();
   }

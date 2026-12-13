@@ -162,13 +162,19 @@
     strip.style.transition = `transform ${ms}ms ${RV}`; strip.style.transform = y; rig.classList.add('on');
   };
   const transition = (from, to) => {
-    finishLive(); extrasReset(); syncReel(from, to);
+    const back = to < from; window.__deckBack = back;
+    document.body.classList.toggle('is-back', back);
+    if (back) { const clr = () => { if (window.__deckBack === back && document.body.classList.contains('is-back')) { window.__deckBack = false; document.body.classList.remove('is-back'); } };
+      setTimeout(clr, 120); }
+    finishLive(); extrasReset(); syncReel(from, to, back);
     slides[to].classList.remove('is-gone');
     const dir = to > from ? 1 : -1, A = slides[from], B = slides[to];
     paintChrome(to); paintBody(to);
     syncVideo(to);
     prefetch(to);
     deck.dataset.last = '';
+    deck.dataset.mode = '';
+    if (back) { A.classList.remove('is-out'); settle(B); return; }          // going back: final view, no animation
     if (RM) { settle(B); return; }
     const near = Math.abs(to - from) === 1;
     const chapterEdge = near && (dir > 0 ? B.dataset.chapter : A.dataset.chapter);
