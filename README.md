@@ -21,3 +21,5 @@ Markup hooks were added by `tools/motion_markup.py` (already applied).
 Every transition settles in ~0.6–1.0s. Rules: shared-element glides only where text/images repeat; one chapter wipe per act (Direction, Foundation, Pre-Launch, Validation, Deliver & Launch); skeleton only on the first app screen after launch; the call sequence is skippable (press next once to finish it).
 
 **Slots (14–16):** `data-slot` = same place, new content (numeral digits roll, title words swap, body swaps); `data-morph` = one image becomes the next; `data-fly` = enters/leaves along a vector.
+
+**Video (slide 2):** media/maxxsaver-card.mp4 (cropped to the bottom sheet, 1.1 MB) plays inside a CSS iPhone mock; it plays only while the slide is showing and restarts on arrival.

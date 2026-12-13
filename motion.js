@@ -55,8 +55,8 @@
     let t = 0;
     kids(s).forEach((el) => {
       if (shared.has(el)) return;
-      if (isImg(el) && el.dataset.fly) {
-        const [fx, fy] = el.dataset.fly.split(' ').map(Number), i = Array.from(el.parentNode.querySelectorAll('img[data-fly]')).indexOf(el);
+      if (el.dataset.fly) {
+        const [fx, fy] = el.dataset.fly.split(' ').map(Number), i = Array.from(el.parentNode.querySelectorAll('[data-fly]')).indexOf(el);
         el.animate({ opacity: [0, 1], translate: [`${fx}px ${fy}px`, '0 0'] }, { duration: 560, delay: base * 1000 + 140 + i * 70, easing: EASE, fill: 'backwards' });
         return;
       }
@@ -121,6 +121,20 @@
   };
   const settle = (s) => { if (s.dataset.seq) { s.classList.remove('seq'); const t = s.querySelectorAll('.mt'); t.forEach((x, k) => x.classList.toggle('on', k === t.length - 1)); s.querySelectorAll('.tdots').forEach((d) => d.classList.remove('show')); } };
 
+  /* ---- video: plays only while its slide is showing, restarts on arrival ---- */
+  const vids = slides.map((s) => Array.from(s.querySelectorAll('video')));
+  let vtok = 0;
+  const syncVideo = (n) => {
+    const tk = ++vtok;
+    vids.forEach((vs, i) => vs.forEach((v) => {
+      if (Math.abs(i - n) <= 1 && v.preload !== 'auto') { v.preload = 'auto'; v.load(); }
+      if (i !== n) { v.pause(); return; }
+      if (RM) return;
+      try { v.currentTime = 0; } catch (e) {}
+      setTimeout(() => { if (tk === vtok) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } }, 280);
+    }));
+  };
+
   /* ---- transitions ---- */
   let live = null;
   const finishLive = () => { if (live) { const f = live; live = null; f(); } };
@@ -139,6 +153,7 @@
     slides[to].classList.remove('is-gone');
     const dir = to > from ? 1 : -1, A = slides[from], B = slides[to];
     paintChrome(to); paintBody(to);
+    syncVideo(to);
     prefetch(to);
     deck.dataset.last = '';
     if (RM) { settle(B); return; }
@@ -227,7 +242,7 @@
   const extrasReset = () => { token++; slides.forEach(settle); document.querySelectorAll('.skel').forEach((k) => k.getAnimations().forEach((a) => a.cancel())); };
 
   /* ---- loading ---- */
-  const imgsOf = (n) => Array.from(slides[n] ? slides[n].querySelectorAll('img') : []);
+  const imgsOf = (n) => !slides[n] ? [] : Array.from(slides[n].querySelectorAll('img')).concat(Array.from(slides[n].querySelectorAll('video[poster]')).map((v) => ({ getAttribute: () => v.getAttribute('poster') })));
   const warmed = new Set();
   const warm = (n) => Promise.all(imgsOf(n).map((im) => { const src = im.getAttribute('src'); if (warmed.has(src)) return null; warmed.add(src); const p = new Image(); p.src = src; return p.decode ? p.decode().catch(() => {}) : null; }));
   const prefetch = (n) => { warm(n + 1); warm(n + 2); warm(n - 1); };
@@ -256,7 +271,7 @@
     jobs.push((document.fonts ? document.fonts.ready : Promise.resolve()).then(tick));
     await Promise.race([Promise.all(jobs), wait(5000)]);
     if (pre) pre.classList.add('done');
-    enterContent(slides[cur], .15); extras(slides[cur]);
+    enterContent(slides[cur], .15); extras(slides[cur]); syncVideo(cur);
     const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300));
     let k = 0; const next = () => { if (k >= slides.length) return; warm(k++).then(() => idle(next)); }; idle(next);
   };
