@@ -250,3 +250,7 @@ ul { list-style: none; }
 
 /* phone-screen reel (slides 33-42): the panel image is clipped to the phone so the backdrop stays still while screens swipe */
 
+
+[data-reel] { will-change: transform; backface-visibility: hidden; }
+
+.slide.is-warm:not(.is-active) { visibility: visible; opacity: .001; pointer-events: none; transition: none; }

@@ -148,8 +148,10 @@
     const timer = setTimeout(finishLive, ms);
     live = () => { clearTimeout(timer); undo(); A.classList.add('is-gone'); A.classList.remove('is-out'); B.classList.remove('is-in'); deck.dataset.mode = ''; requestAnimationFrame(() => requestAnimationFrame(() => A.classList.remove('is-gone'))); };
   };
+  /* keep the neighbouring phone screens rendered (invisible) so the swipe never waits on decode or raster */
+  const warmNear = (n) => slides.forEach((s, i) => s.classList.toggle('is-warm', Math.abs(i - n) === 1 && !!s.querySelector('[data-reel]') && !!slides[n].querySelector('[data-reel]')));
   const transition = (from, to) => {
-    finishLive(); extrasReset();
+    finishLive(); extrasReset(); warmNear(to);
     slides[to].classList.remove('is-gone');
     const dir = to > from ? 1 : -1, A = slides[from], B = slides[to];
     paintChrome(to); paintBody(to);
@@ -238,8 +240,8 @@
           requestAnimationFrame(() => requestAnimationFrame(() => { ['transition', 'opacity', 'transform', 'visibility'].forEach((k) => { A.style[k] = ''; B.style[k] = ''; }); }));
         });
         const RV = 'cubic-bezier(.65,0,.2,1)';
-        an.push(rB.animate({ translate: [`0 ${832 * dir}px`, '0 0'] }, { duration: 720, easing: RV, fill: 'backwards' }));
-        an.push(cA.animate({ translate: ['0 0', `0 ${-832 * dir}px`] }, { duration: 720, easing: RV, fill: 'forwards' }));
+        an.push(rB.animate({ transform: [`translate3d(0, ${832 * dir}px, 0)`, 'translate3d(0, 0, 0)'] }, { duration: 720, easing: RV, fill: 'backwards' }));
+        an.push(cA.animate({ transform: ['translate3d(0, 0, 0)', `translate3d(0, ${-832 * dir}px, 0)`] }, { duration: 720, easing: RV, fill: 'forwards' }));
         hold_ms = Math.max(hold_ms, 780);
       }
       /* things that fly (banners): leave along the same vector they arrive on */
@@ -266,11 +268,12 @@
   const imgsOf = (n) => !slides[n] ? [] : Array.from(slides[n].querySelectorAll('img')).concat(Array.from(slides[n].querySelectorAll('video[poster]')).map((v) => ({ getAttribute: () => v.getAttribute('poster') })));
   const warmed = new Set();
   const warm = (n) => Promise.all(imgsOf(n).map((im) => { const src = im.getAttribute('src'); if (warmed.has(src)) return null; warmed.add(src); const p = new Image(); p.src = src; return p.decode ? p.decode().catch(() => {}) : null; }));
-  const prefetch = (n) => { warm(n + 1); warm(n + 2); warm(n - 1); };
+  const prefetch = (n) => { warm(n + 1); warm(n + 2); warm(n - 1);
+    [n - 1, n + 1].forEach((k) => { const im = slides[k] && slides[k].querySelector('[data-reel]'); if (im && im.decode) im.decode().catch(() => {}); }); };
 
   const pre = document.getElementById('pre'), line = pre && pre.querySelector('i');
   let cur = slides.findIndex((s) => s.classList.contains('is-active'));
-  paintChrome(cur, true); paintBody(cur);
+  paintChrome(cur, true); paintBody(cur); warmNear(cur);
   const obs = new MutationObserver(() => {
     const n = slides.findIndex((s) => s.classList.contains('is-active'));
     if (n < 0 || n === cur) return;
