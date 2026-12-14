@@ -97,8 +97,6 @@ body.is-back, body.is-back *, body.is-back *::before, body.is-back *::after { tr
 .leave { width: 84px; height: 48px; border: 0; border-radius: 24px; background: #ea4335; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background var(--d-xs) var(--ease-out), transform var(--d-xs) var(--ease-out); }
 .leave:hover { background: #f25c4f; } .leave:active { transform: scale(.94); }
 .leave svg { transition: transform var(--d-m) var(--ease-out); } .leave:hover svg { transform: rotate(-8deg); }
-.toast { margin: 0; padding: 12px 18px; border-radius: 12px; background: #323336; color: #e8eaed; font: 500 16px/1 var(--f-body); white-space: nowrap; opacity: 0; transform: translateY(12px); transition: opacity var(--d-s) var(--ease-out), transform var(--d-m) var(--ease-out); pointer-events: none; }
-.toast.on { opacity: 1; transform: none; }
 .rx { pointer-events: none; overflow: visible; }
 .rx span { position: absolute; bottom: 20px; font-size: 34px; line-height: 1; opacity: 0; animation: rise 2.2s var(--ease-out) forwards; }
 @keyframes rise { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), -330px) scale(1.15) rotate(var(--r)); } }
