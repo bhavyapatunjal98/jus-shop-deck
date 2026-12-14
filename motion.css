@@ -92,13 +92,10 @@ body.is-back, body.is-back *, body.is-back *::before, body.is-back *::after { tr
 .mt.on + .mb .bars u:nth-child(2) { animation-delay: -.24s; }
 .mt.on + .mb .bars u:nth-child(3) { animation-delay: -.48s; }
 @keyframes eq { 0%, 100% { height: 5px; } 50% { height: 16px; } }
-.handlit { width: 60px; height: 52px; border-radius: 26px; margin: -2px 0 0 -1px; background: #8ab4f8; display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(.7); transition: opacity var(--d-s) var(--ease-out), transform var(--d-m) var(--ease-spring); pointer-events: none; }
-.handlit.on { opacity: 1; transform: none; }
-.leave { width: 84px; height: 48px; border: 0; border-radius: 24px; background: #ea4335; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background var(--d-xs) var(--ease-out), transform var(--d-xs) var(--ease-out); }
+.leave { width: 72px; height: 50px; border: 0; border-radius: 25px; padding: 0; background: #ea4335; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background var(--d-xs) var(--ease-out), transform var(--d-xs) var(--ease-out); }
 .leave:hover { background: #f25c4f; } .leave:active { transform: scale(.94); }
 .leave svg { transition: transform var(--d-m) var(--ease-out); } .leave:hover svg { transform: rotate(-8deg); }
 .rx { pointer-events: none; overflow: visible; }
 .rx span { position: absolute; bottom: 20px; font-size: 34px; line-height: 1; opacity: 0; animation: rise 2.2s var(--ease-out) forwards; }
 @keyframes rise { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), -330px) scale(1.15) rotate(var(--r)); } }
-body.is-back .handlit { transition: none; }
 @media (prefers-reduced-motion: reduce) { .mt.on + .mb .bars u, .rx span { animation: none; } }
