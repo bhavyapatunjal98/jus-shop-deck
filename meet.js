@@ -1,6 +1,6 @@
 /* Slide 14: emoji reactions once the last quote lands. Reads the sequence state; changes none of it. */
 (() => {
-  const s = document.querySelector('.slide[data-meet2]'); if (!s) return;
+  document.querySelectorAll('.slide[data-meet2]').forEach((s) => {
   const rx = s.querySelector('.rx'), leave = s.querySelector('.leave');
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let timers = [];
@@ -8,7 +8,7 @@
   const reset = () => { timers.forEach(clearTimeout); timers = []; rx.innerHTML = ''; };
   const celebrate = () => {
     if (RM) return;
-    const em = ['🎉', '🙌', '🚀', '🎉', '👏', '🎉'];
+    const em = s.dataset.meet2.split(' ');
     em.forEach((e, i) => later(() => { const x = document.createElement('span'); x.textContent = e; x.style.left = (40 + Math.random() * 190) + 'px'; x.style.setProperty('--dx', (Math.random() * 60 - 30) + 'px'); x.style.setProperty('--r', (Math.random() * 40 - 20) + 'deg'); rx.appendChild(x); setTimeout(() => x.remove(), 2400); }, 250 + i * 190));
   };
   new MutationObserver((recs) => {
@@ -20,4 +20,5 @@
     }
   }).observe(s, { attributes: true, attributeFilter: ['class'], attributeOldValue: true });
   leave.addEventListener('click', (e) => { e.stopPropagation(); const n = document.getElementById('next'); if (n) n.click(); });
+});
 })();
