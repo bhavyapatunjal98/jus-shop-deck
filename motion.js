@@ -202,7 +202,7 @@
     }
     const reel = false;
     const hasSlots = near && (kids(B).some((el) => el.dataset.slot || el.dataset.morph) && kids(A).some((el) => el.dataset.slot || el.dataset.morph));
-    if (pairs.length || hasSlots) { deck.dataset.last = 'continue';                                                      // continuity: shared elements stay / glide / swap
+    if ((pairs.length || hasSlots) && !B.hasAttribute('data-nocont')) { deck.dataset.last = 'continue';                                                      // continuity: shared elements stay / glide / swap
       const shared = new Set(pairs.map((p) => p[1])), sharedA = new Set(pairs.map((p) => p[0])), an = [], undo = [], bgBefore = sb.style.background;
       let hold_ms = D.xl;
       sb.style.background = 'transparent';
