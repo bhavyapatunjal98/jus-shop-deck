@@ -356,3 +356,4 @@ ul { list-style: none; }
 .dr-f { width: 440px; height: 252px; object-fit: cover; display: block; border-radius: 12px; }
 .dr-g { width: 264px; height: 243px; object-fit: cover; display: block; border-radius: 12px; }
 .fb { object-fit: cover; display: block; border-radius: 10px; }
+.ph { background: #f3f3f3; }
