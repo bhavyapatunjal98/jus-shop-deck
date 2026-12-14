@@ -99,3 +99,19 @@ body.is-back, body.is-back *, body.is-back *::before, body.is-back *::after { tr
 .rx span { position: absolute; bottom: 20px; font-size: 34px; line-height: 1; opacity: 0; animation: rise 2.2s var(--ease-out) forwards; }
 @keyframes rise { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), -330px) scale(1.15) rotate(var(--r)); } }
 @media (prefers-reduced-motion: reduce) { .mt.on + .mb .bars u, .rx span { animation: none; } }
+
+/* slide 9: "View it here" opens the stakeholder deck in a small browser window */
+.brw { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(10,10,12,.55); opacity: 0; visibility: hidden; transition: opacity var(--d-s) var(--ease-out), visibility 0s var(--d-s); }
+.brw.on { opacity: 1; visibility: visible; transition: opacity var(--d-s) var(--ease-out), visibility 0s; }
+.brw-win { width: 1000px; height: 650px; border-radius: 14px; overflow: hidden; background: #fff; display: flex; flex-direction: column; box-shadow: 0 0 0 1px rgba(0,0,0,.12); transform: translateY(24px) scale(.96); transition: transform var(--d-l) var(--ease-out); }
+.brw.on .brw-win { transform: none; }
+.brw-bar { flex: none; height: 46px; display: flex; align-items: center; gap: 14px; padding: 0 12px 0 16px; background: #f1f1f4; border-bottom: 1px solid #e2e2e8; }
+.brw-dots { display: flex; gap: 8px; } .brw-dots i { width: 12px; height: 12px; border-radius: 50%; background: #d0d0d6; }
+.brw-url { flex: 1; height: 28px; border-radius: 14px; background: #fff; display: flex; align-items: center; justify-content: center; gap: 6px; font: 500 14px/1 var(--f-body); color: #55555e; }
+.brw-ext, .brw-x { width: 30px; height: 30px; border: 0; border-radius: 8px; background: none; color: #55555e; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background var(--d-xs) var(--ease-out); }
+.brw-ext:hover, .brw-x:hover { background: #e3e3e9; }
+.brw-body { flex: 1; position: relative; background: #1b1b1b; }
+.brw-body iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
+.brw-load { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.6); font: 500 16px var(--f-body); }
+body.is-back .brw-win, body.is-back .brw { transition: none; }
+@media (prefers-reduced-motion: reduce) { .brw-win { transition: none; } }
