@@ -219,12 +219,12 @@ ul { list-style: none; }
 
 /* Slide 29: Jod SavingsComparisonWidget, live (frame coords from Figma, origin at card top-left) */
 .sw { font-family: "Gilroy", system-ui, sans-serif; }
-.sw-card { position: relative; width: 495px; height: 344px; overflow: hidden; border-radius: 16px 16px 0 0; background: linear-gradient(#fee3db 0, #fde3da 60px, #f8ece5 269px); }
+.sw-card { position: relative; width: 495px; height: 344px; overflow: hidden; border-radius: 16px 16px 0 0; background: #faf8f4; }
 .sw-card > i, .sw-card img, .sw-live > *, .sw-mid { position: absolute; display: block; }
 .sw-shelf { left: 0; top: 269px; width: 495px; height: 70px; background: #f3ebd8; }
 .sw-dots { left: 0; top: 269px; width: 495px; height: 70px; background: url(img/sw-dots.webp) center/cover no-repeat; opacity: .14; }
 .sw-card::after { content: ""; position: absolute; left: 0; right: 0; top: 339px; height: 5px; background: #f6f0e8; }
-.sw-hex { opacity: .3; left: -31.68px; top: -60px; transform: scaleY(-1); width: 551.76px; height: 345.84px; }
+.sw-hex { opacity: .23; left: -31.68px; top: -60px; transform: scaleY(-1); width: 551.76px; height: 345.84px; }
 .sw-live { position: absolute; inset: 0; }
 .sw-p img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .sw-l { left: -25.4px; top: 51px; width: 220.9px; height: 255.3px; }
