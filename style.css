@@ -348,7 +348,7 @@ ul { list-style: none; }
   #000; }
 .in1-me { object-fit: contain; }
 .in1-h { font-family: var(--f-display); font-weight: 600; font-size: 62px; line-height: 1.08; color: #f6f3fa; white-space: nowrap; }
-.in1-p { font-family: var(--f-body); font-size: 18px; line-height: 1.5; color: rgba(255,255,255,.6); letter-spacing: .01em; }
+.in1-p { font-family: var(--f-body); font-size: 22px; line-height: 1.45; color: rgba(255,255,255,.8); letter-spacing: .01em; }
 .in1-p b { font-weight: 500; color: #fff; }
 .in1-btn { width: 72px; height: 72px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.14); display: flex; align-items: center; justify-content: center; }
 .dr-t { width: 400px; height: 540px; object-fit: cover; object-position: top; display: block; }
