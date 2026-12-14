@@ -335,3 +335,4 @@ ul { list-style: none; }
 .ab-card .ab-s { margin-top: 12px; }
 .ab-card > div { min-height: 112px; }
 .intro-t { font-family: var(--f-display); font-weight: 600; font-size: 104px; line-height: 1.08; }
+.tl .h25 + p { margin-top: 8px; }
