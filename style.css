@@ -420,7 +420,7 @@ body.is-back .slide.is-active .gn-s { animation: none; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .gn-s { opacity: 1; animation: none !important; } }
 
 /* data-pop: a reaction that lands on the first click */
-.mx { position: absolute; left: 920px; top: 546px; width: 290px; margin: 0; border-radius: 16px; overflow: hidden; border: 1px solid #e4e4e4; background: #fff; line-height: 0; opacity: 0; transform: scale(.55) rotate(-9deg); transform-origin: 20% 90%; pointer-events: none; transition: opacity .12s linear, transform .38s cubic-bezier(.34,1.7,.5,1); }
+.mx { position: absolute; left: 870px; top: 552px; width: 280px; margin: 0; line-height: 0; opacity: 0; transform: scale(.5) rotate(-12deg); transform-origin: 30% 90%; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(2,6,12,.22)) drop-shadow(0 8px 14px rgba(2,6,12,.12)); transition: opacity .12s linear, transform .4s cubic-bezier(.34,1.7,.5,1); }
 .mx img { width: 100%; display: block; }
-.mx.shown { opacity: 1; transform: scale(1) rotate(-4deg); }
+.mx.shown { opacity: 1; transform: scale(1) rotate(-6deg); }
 @media (prefers-reduced-motion: reduce) { .mx { transition: none; } }
