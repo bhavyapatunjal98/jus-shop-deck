@@ -60,8 +60,6 @@
     sib.sort((a, b) => rows(a) - rows(b) || pos(a)[1] - pos(b)[1]);
     return sib.indexOf(el);
   };
-  /* entrances wipe in from the side they travel from (no opacity fades) */
-  const WIPE_FROM = (fx, fy) => Math.abs(fx) > Math.abs(fy) ? (fx < 0 ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)') : (fy < 0 ? 'inset(0 0 100% 0)' : 'inset(100% 0 0 0)');
   const skip = new WeakSet();
   const enterContent = (s, base, shared = new Set()) => {
     if (RM) return;
@@ -72,14 +70,14 @@
       if (el.classList.contains('lg')) return;   /* launch grid: revealed by launch(), not on entry */
       if (el.dataset.fly) {
         const [fx, fy] = el.dataset.fly.split(' ').map(Number), i = flyIdx(el);
-        const go = () => el.animate({ clipPath: [WIPE_FROM(fx, fy), 'inset(-2% -2% -2% -2%)'], translate: [`${fx / 2}px ${fy / 2}px`, '0 0'] }, { duration: D.l, delay: base * 1000 + 140 + i * 70, easing: EASE, fill: 'backwards' });
+        const go = () => el.animate({ opacity: [0, 1], translate: [`${fx}px ${fy}px`, '0 0'] }, { duration: D.l, delay: base * 1000 + 140 + i * 70, easing: EASE, fill: 'backwards' });
         if (el.tagName === 'IMG' && !el.complete) {          /* not loaded yet: hold it invisible, then animate in once decoded */
           el.style.opacity = '0';
           Promise.race([el.decode ? el.decode() : Promise.resolve(), wait(900)]).catch(() => {}).then(() => { el.style.opacity = ''; go(); });
         } else go();
         return;
       }
-      if (el.dataset.slot === 'num') { el.animate({ clipPath: ['inset(0 100% 0 0)', 'inset(0 0 0 0)'], translate: ['-30px 0', '0 0'] }, { duration: D.hero, delay: base * 1000, easing: EASE, fill: 'backwards' }); return; }
+      if (el.dataset.slot === 'num') { el.animate({ opacity: [0, 1], translate: ['-30px 0', '0 0'] }, { duration: D.hero, delay: base * 1000, easing: EASE, fill: 'backwards' }); return; }
       if (isImg(el)) {
         const rv = el.dataset.rv;
         if (rv && !el.dataset.skel) {
@@ -94,8 +92,8 @@
       const role = el.classList.contains('eb') ? 0 : /^H[12]$/.test(el.tagName) ? 1 : 2 + Math.min(t++, 2);
       const delay = base * 1000 + role * 60;
       const words = el.querySelectorAll('.wd');
-      if (words.length && /^H[12]$/.test(el.tagName)) words.forEach((w, i) => w.animate({ clipPath: ['inset(-20% -6% 100% -6%)', 'inset(-20% -6% -20% -6%)'], translate: ['0 40%', '0 0'] }, { duration: D.l, delay: delay + Math.min(i * 30, 150), easing: EASE, fill: 'backwards' }));
-      else el.animate({ clipPath: ['inset(-20% -4% 100% -4%)', 'inset(-20% -4% -20% -4%)'], translate: ['0 14px', '0 0'] }, { duration: D.l, delay, easing: EASE, fill: 'backwards' });
+      if (words.length && /^H[12]$/.test(el.tagName)) words.forEach((w, i) => w.animate({ opacity: [0, 1], translate: ['0 40%', '0 0'] }, { duration: D.l, delay: delay + Math.min(i * 30, 150), easing: EASE, fill: 'backwards' }));
+      else el.animate({ opacity: [0, 1], translate: ['0 14px', '0 0'] }, { duration: D.l, delay, easing: EASE, fill: 'backwards' });
     });
   };
 
@@ -191,7 +189,7 @@
     const go = () => {
       clearInterval(lpoll); if (s.classList.contains('lg-on')) return;
       s.classList.add('lg-on'); v.pause();
-      Array.from(s.querySelectorAll('.lg')).sort((a, b) => (Math.round(parseFloat(a.style.top) / 80) - Math.round(parseFloat(b.style.top) / 80)) || parseFloat(a.style.left) - parseFloat(b.style.left)).forEach((el, i) => el.animate({ clipPath: [WIPE_FROM(0, 40), 'inset(-2% -2% -2% -2%)'], translate: ['0 20px', '0 0'] }, { duration: D.l, delay: i * 90, easing: EASE, fill: 'backwards' }));
+      Array.from(s.querySelectorAll('.lg')).sort((a, b) => (Math.round(parseFloat(a.style.top) / 80) - Math.round(parseFloat(b.style.top) / 80)) || parseFloat(a.style.left) - parseFloat(b.style.left)).forEach((el, i) => el.animate({ opacity: [0, 1], translate: ['0 40px', '0 0'] }, { duration: D.l, delay: i * 90, easing: EASE, fill: 'backwards' }));
     };
     const t0 = performance.now();
     lpoll = setInterval(() => { if (cur !== n) { clearInterval(lpoll); return; } if ((v.currentTime >= 4.6 && !v.paused) || v.ended || performance.now() - t0 > 8000) go(); }, 100);
