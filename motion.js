@@ -66,7 +66,7 @@
     if (s.dataset.seq) return;
     let t = 0;
     kids(s).forEach((el) => {
-      if (shared.has(el)) return;
+      if (shared.has(el) || el.hasAttribute('data-static')) return;
       if (el.classList.contains('lg')) return;   /* launch grid: revealed by launch(), not on entry */
       if (el.dataset.fly) {
         const [fx, fy] = el.dataset.fly.split(' ').map(Number), i = flyIdx(el);
