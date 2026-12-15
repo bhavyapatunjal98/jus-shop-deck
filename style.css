@@ -371,6 +371,8 @@ ul { list-style: none; }
 .cw-h b { font-size: 18px; font-weight: 700; }
 .cw-av { width: 40px; height: 40px; border-radius: 9px; flex: none; object-fit: cover; display: grid; place-items: center; font: 700 18px/1 var(--f-body); }
 .cw-h .cw-av { width: 32px; height: 32px; font-size: 15px; border-radius: 8px; }
+.cw-nm { display: flex; flex-direction: column; gap: 2px; }
+.cw-nm span { font-size: 13px; line-height: 16px; font-weight: 400; color: rgba(2,6,12,.55); }
 .cw-z { background: #ffd6c2; color: #c03500; }
 .cw-on { width: 9px; height: 9px; border-radius: 50%; background: #2bac76; margin-left: -4px; }
 .cw-b { padding: 24px 24px 0; display: flex; flex-direction: column; gap: 22px; }
