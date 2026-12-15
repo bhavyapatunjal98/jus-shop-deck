@@ -139,7 +139,7 @@
   /* ---- video: plays only while its slide is showing, restarts on arrival ---- */
   const vids = slides.map((s) => Array.from(s.querySelectorAll('video')));
   let vtok = 0;
-  /* launch-day confetti: brand red / green / white, cannons from both bottom corners + a short rain */
+  /* launch-day confetti: brand red / green / white. Volley 1 on load, volley 2 as the photo grid lands */
   let cfRaf = 0;
   const confetti = (s) => {
     cancelAnimationFrame(cfRaf);
@@ -150,10 +150,13 @@
     c.style.cssText = 'position:absolute;left:0;top:0;width:' + W + 'px;height:' + H + 'px;pointer-events:none;z-index:50';
     st.appendChild(c);
     const g = c.getContext('2d'); g.scale(2, 2);
-    const cols = ['#e5322d', '#e5322d', '#24a148', '#24a148', '#ffffff'], P = [];
-    const add = (x, y, a, sp, delay) => P.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, w: 8 + Math.random() * 8, h: 5 + Math.random() * 6, r: Math.random() * 6.28, vr: (Math.random() - .5) * .35, f: Math.random() * 6.28, vf: .12 + Math.random() * .2, col: cols[(Math.random() * cols.length) | 0], d: delay, round: Math.random() < .25 });
-    for (let i = 0; i < 90; i++) { add(0, H, -Math.PI * (.14 + Math.random() * .2), 16 + Math.random() * 15, Math.random() * .12); add(W, H, -Math.PI * (.66 + Math.random() * .2), 16 + Math.random() * 15, Math.random() * .12); }
-    for (let i = 0; i < 60; i++) add(Math.random() * W, -20, Math.PI / 2 + (Math.random() - .5) * .6, 2 + Math.random() * 3, .5 + Math.random() * 1.1);
+    const cols = ['#e5322d', '#e5322d', '#c42420', '#24a148', '#24a148', '#8cd17d', '#ffffff', '#ffffff'], P = [], R = Math.random;
+    const add = (x, y, a, sp, d, big) => P.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: (big ? 1.35 : 1) * (.8 + R() * .9), r: R() * 6.28, vr: (R() - .5) * .4, f: R() * 6.28, vf: .1 + R() * .25, col: cols[(R() * cols.length) | 0], d, k: [0, 0, 0, 1, 2, 2, 3][(R() * 7) | 0], wob: R() * 6.28 });
+    const volley = (d) => { for (let i = 0; i < 80; i++) { add(-10, H + 10, -Math.PI * (.1 + R() * .3), 18 + R() * 20, d + R() * .15, 1); add(W + 10, H + 10, -Math.PI * (.6 + R() * .3), 18 + R() * 20, d + R() * .15, 1); } };
+    volley(0); volley(4.6);
+    for (let i = 0; i < 70; i++) add(W * (.3 + R() * .4), H * .75, -Math.PI / 2 + (R() - .5) * 1.6, 14 + R() * 14, 4.6 + R() * .12, 1);
+    for (let i = 0; i < 110; i++) add(R() * W, -30, Math.PI / 2 + (R() - .5) * .6, 2 + R() * 3, .4 + R() * 1.6);
+    for (let i = 0; i < 90; i++) add(R() * W, -30, Math.PI / 2 + (R() - .5) * .6, 2 + R() * 3, 5 + R() * 2);
     const t0 = performance.now(); let last = t0;
     const tick = (now) => {
       if (cur !== slides.indexOf(s)) { c.remove(); return; }
@@ -161,16 +164,17 @@
       g.clearRect(0, 0, W, H); let live = 0;
       P.forEach((p) => {
         if (t < p.d) { live++; return; }
-        p.vx *= Math.pow(.965, dt); p.vy = p.vy * Math.pow(.965, dt) + .42 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; p.f += p.vf * dt;
+        p.vx *= Math.pow(.96, dt); p.vy = p.vy * Math.pow(.96, dt) + .36 * dt; p.x += (p.vx + Math.sin(p.wob += .08 * dt) * (p.k === 2 ? 1.4 : .5)) * dt; p.y += p.vy * dt; p.r += p.vr * dt; p.f += p.vf * dt;
         if (p.y > H + 30) return; live++;
-        const fade = Math.min(1, Math.max(0, (H + 30 - p.y) / 120)) * (t > 4.2 ? Math.max(0, 1 - (t - 4.2) / .8) : 1);
-        g.save(); g.globalAlpha = fade; g.translate(p.x, p.y); g.rotate(p.r); g.scale(1, Math.cos(p.f)); g.fillStyle = p.col;
-        if (p.col === '#ffffff') { g.strokeStyle = 'rgba(0,0,0,.16)'; g.lineWidth = 1; }
-        if (p.round) { g.beginPath(); g.arc(0, 0, p.h * .7, 0, 6.29); g.fill(); if (p.col === '#ffffff') g.stroke(); }
-        else { g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); if (p.col === '#ffffff') g.strokeRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+        g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.scale(1, Math.cos(p.f)); g.fillStyle = g.strokeStyle = p.col;
+        const w = p.col === '#ffffff'; const S = p.s;
+        if (p.k === 0) { g.fillRect(-7 * S, -4.5 * S, 14 * S, 9 * S); if (w) { g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1; g.strokeRect(-7 * S, -4.5 * S, 14 * S, 9 * S); } }
+        else if (p.k === 1) { g.beginPath(); g.arc(0, 0, 4.5 * S, 0, 6.29); g.fill(); if (w) { g.strokeStyle = 'rgba(0,0,0,.18)'; g.stroke(); } }
+        else if (p.k === 2) { g.lineWidth = 3 * S; g.lineCap = 'round'; if (w) g.strokeStyle = '#d9d9d9'; g.beginPath(); g.moveTo(-14 * S, 0); g.bezierCurveTo(-7 * S, -9 * S, 0, 9 * S, 14 * S, 0); g.stroke(); }
+        else { g.beginPath(); for (let i = 0; i < 10; i++) { const rr = (i % 2 ? 3.2 : 8) * S, aa = i * Math.PI / 5; g.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr); } g.closePath(); g.fill(); if (w) { g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1; g.stroke(); } }
         g.restore();
       });
-      if (live && t < 5) cfRaf = requestAnimationFrame(tick); else c.remove();
+      if (live && t < 10) cfRaf = requestAnimationFrame(tick); else c.remove();
     };
     cfRaf = requestAnimationFrame(tick);
   };
@@ -180,25 +184,13 @@
     clearInterval(lpoll);
     slides.forEach((x, i) => { if (i !== n && x.hasAttribute('data-launch')) x.classList.remove('lg-on'); });
     const s = slides[n]; if (!s || !s.hasAttribute('data-launch')) return;
-    const rx = s.querySelector('.rx'); if (rx) rx.innerHTML = '';
     confetti(s);
-    const burst = () => {
-      if (!rx || RM) return;
-      const em = ['🎉', '🎊', '🥳', '💚', '🛒', '✨', '🎉', '🥳', '🎊', '💚', '✨', '🛒', '🎉', '🥳', '🎊', '💚'];
-      em.forEach((e, i) => setTimeout(() => {
-        if (cur !== n) return;
-        const x = document.createElement('span'); x.textContent = e;
-        x.style.left = (30 + Math.random() * 640) + 'px'; x.style.fontSize = (32 + Math.random() * 22) + 'px';
-        x.style.setProperty('--dx', (Math.random() * 90 - 45) + 'px'); x.style.setProperty('--dy', -(380 + Math.random() * 260) + 'px'); x.style.setProperty('--r', (Math.random() * 50 - 25) + 'deg');
-        rx.appendChild(x); setTimeout(() => x.remove(), 2800);
-      }, 150 + i * 110));
-    };
     const v = s.querySelector('.lv video');
     if (RM || window.__deckBack || !v) { s.classList.add('lg-on'); if (v) v.pause(); return; }
     s.classList.remove('lg-on');
     const go = () => {
       clearInterval(lpoll); if (s.classList.contains('lg-on')) return;
-      s.classList.add('lg-on'); v.pause(); burst();
+      s.classList.add('lg-on'); v.pause();
       Array.from(s.querySelectorAll('.lg')).sort((a, b) => (Math.round(parseFloat(a.style.top) / 80) - Math.round(parseFloat(b.style.top) / 80)) || parseFloat(a.style.left) - parseFloat(b.style.left)).forEach((el, i) => el.animate({ opacity: [0, 1], translate: ['0 40px', '0 0'] }, { duration: D.l, delay: i * 90, easing: EASE, fill: 'backwards' }));
     };
     const t0 = performance.now();
