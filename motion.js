@@ -180,8 +180,8 @@
   let lpoll = 0;
   const launch = (n) => {
     clearInterval(lpoll);
-    slides.forEach((x, i) => { if (i !== n && x.hasAttribute('data-launch')) x.classList.remove('lg-on'); });
-    const s = slides[n]; if (!s || !s.hasAttribute('data-launch')) return;
+    slides.forEach((x, i) => { if (i !== n && x.dataset.launch === '') x.classList.remove('lg-on'); });
+    const s = slides[n]; if (!s || s.dataset.launch !== '') return;
     confetti(s);
     const v = s.querySelector('.lv video');
     if (RM || window.__deckBack || !v) { s.classList.add('lg-on'); if (v) v.pause(); return; }
