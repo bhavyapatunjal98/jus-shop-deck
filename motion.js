@@ -145,12 +145,24 @@
     clearInterval(lpoll);
     slides.forEach((x, i) => { if (i !== n && x.hasAttribute('data-launch')) x.classList.remove('lg-on'); });
     const s = slides[n]; if (!s || !s.hasAttribute('data-launch')) return;
+    const rx = s.querySelector('.rx'); if (rx) rx.innerHTML = '';
+    const burst = () => {
+      if (!rx || RM) return;
+      const em = ['🎉', '🎊', '🥳', '💚', '🛒', '✨', '🎉', '🥳', '🎊', '💚', '✨', '🛒', '🎉', '🥳', '🎊', '💚'];
+      em.forEach((e, i) => setTimeout(() => {
+        if (cur !== n) return;
+        const x = document.createElement('span'); x.textContent = e;
+        x.style.left = (30 + Math.random() * 640) + 'px'; x.style.fontSize = (32 + Math.random() * 22) + 'px';
+        x.style.setProperty('--dx', (Math.random() * 90 - 45) + 'px'); x.style.setProperty('--dy', -(380 + Math.random() * 260) + 'px'); x.style.setProperty('--r', (Math.random() * 50 - 25) + 'deg');
+        rx.appendChild(x); setTimeout(() => x.remove(), 2800);
+      }, 150 + i * 110));
+    };
     const v = s.querySelector('.lv video');
     if (RM || window.__deckBack || !v) { s.classList.add('lg-on'); if (v) v.pause(); return; }
     s.classList.remove('lg-on');
     const go = () => {
       clearInterval(lpoll); if (s.classList.contains('lg-on')) return;
-      s.classList.add('lg-on'); v.pause();
+      s.classList.add('lg-on'); v.pause(); burst();
       Array.from(s.querySelectorAll('.lg')).sort((a, b) => (Math.round(parseFloat(a.style.top) / 80) - Math.round(parseFloat(b.style.top) / 80)) || parseFloat(a.style.left) - parseFloat(b.style.left)).forEach((el, i) => el.animate({ opacity: [0, 1], translate: ['0 40px', '0 0'] }, { duration: D.l, delay: i * 90, easing: EASE, fill: 'backwards' }));
     };
     const t0 = performance.now();
