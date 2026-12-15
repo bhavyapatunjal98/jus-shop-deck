@@ -126,6 +126,23 @@
   /* ---- video: plays only while its slide is showing, restarts on arrival ---- */
   const vids = slides.map((s) => Array.from(s.querySelectorAll('video')));
   let vtok = 0;
+  /* launch-day slide: square video plays first, then the photo grid flies in */
+  let lpoll = 0;
+  const launch = (n) => {
+    clearInterval(lpoll);
+    slides.forEach((x, i) => { if (i !== n && x.hasAttribute('data-launch')) x.classList.remove('lg-on'); });
+    const s = slides[n]; if (!s || !s.hasAttribute('data-launch')) return;
+    const v = s.querySelector('.lv video');
+    if (RM || window.__deckBack || !v) { s.classList.add('lg-on'); if (v) v.pause(); return; }
+    s.classList.remove('lg-on');
+    const go = () => {
+      clearInterval(lpoll); if (s.classList.contains('lg-on')) return;
+      s.classList.add('lg-on'); v.pause();
+      s.querySelectorAll('.lg').forEach((el, i) => el.animate({ opacity: [0, 1], translate: ['0 40px', '0 0'] }, { duration: D.l, delay: i * 90, easing: EASE, fill: 'backwards' }));
+    };
+    const t0 = performance.now();
+    lpoll = setInterval(() => { if (cur !== n) { clearInterval(lpoll); return; } if ((v.currentTime >= 4.6 && !v.paused) || v.ended || performance.now() - t0 > 8000) go(); }, 100);
+  };
   const syncVideo = (n) => {
     const tk = ++vtok;
     vids.forEach((vs, i) => vs.forEach((v) => {
@@ -135,6 +152,7 @@
       try { v.currentTime = 0; } catch (e) {}
       const p = v.play(); if (p && p.catch) p.catch(() => {});
     }));
+    launch(n);
   };
 
   /* ---- transitions ---- */

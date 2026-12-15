@@ -358,3 +358,9 @@ ul { list-style: none; }
 .dr-g { width: 264px; height: 243px; object-fit: cover; display: block; border-radius: 12px; }
 .fb { object-fit: cover; display: block; border-radius: 10px; }
 .ph { background: #f3f3f3; }
+
+/* launch-day slide: square video first, then the photo grid */
+.slide[data-launch] .lg{opacity:0}
+.slide[data-launch].lg-on .lg{opacity:1}
+.slide[data-launch] .lv{overflow:hidden;border-radius:10px;background:#111;transition:opacity .55s ease,scale .55s ease}
+.slide[data-launch].lg-on .lv{opacity:0;scale:.97;pointer-events:none}
