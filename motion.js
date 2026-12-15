@@ -126,6 +126,24 @@
   /* ---- video: plays only while its slide is showing, restarts on arrival ---- */
   const vids = slides.map((s) => Array.from(s.querySelectorAll('video')));
   let vtok = 0;
+  /* sitcom push-in: hold wide, snap onto the speaker, then creep closer */
+  const zv = Array.from(document.querySelectorAll('video.zoom-office'));
+  if (zv.length && !RM) {
+    const ease = (x) => x * x * (3 - 2 * x);
+    const tick = () => {
+      zv.forEach((v) => {
+        if (v.paused) return;
+        const t = v.currentTime; let z = 1;
+        if (t < 1.8) z = 1 + 0.015 * (t / 1.8);
+        else if (t < 2.1) z = 1.015 + 0.385 * ease((t - 1.8) / 0.3);
+        else z = 1.4 + 0.1 * Math.min(1, (t - 2.1) / 4.4);
+        v.style.transform = 'scale(' + z.toFixed(4) + ')';
+      });
+      requestAnimationFrame(tick);
+    };
+    zv.forEach((v) => { v.style.transformOrigin = '70% 30%'; });
+    requestAnimationFrame(tick);
+  }
   const syncVideo = (n) => {
     const tk = ++vtok;
     vids.forEach((vs, i) => vs.forEach((v) => {
