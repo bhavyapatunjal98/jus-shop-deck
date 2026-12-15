@@ -139,7 +139,7 @@
   /* ---- video: plays only while its slide is showing, restarts on arrival ---- */
   const vids = slides.map((s) => Array.from(s.querySelectorAll('video')));
   let vtok = 0;
-  /* launch-day confetti: brand red / green / white. Volley 1 on load, volley 2 as the photo grid lands */
+  /* launch-day confetti: brand red / green / white. one volley on load plus a short rain */
   let cfRaf = 0;
   const confetti = (s) => {
     cancelAnimationFrame(cfRaf);
@@ -151,12 +151,10 @@
     st.appendChild(c);
     const g = c.getContext('2d'); g.scale(2, 2);
     const cols = ['#e5322d', '#e5322d', '#c42420', '#24a148', '#24a148', '#8cd17d', '#ffffff', '#ffffff'], P = [], R = Math.random;
-    const add = (x, y, a, sp, d, big) => P.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: (big ? 1.35 : 1) * (.8 + R() * .9), r: R() * 6.28, vr: (R() - .5) * .4, f: R() * 6.28, vf: .1 + R() * .25, col: cols[(R() * cols.length) | 0], d, k: [0, 0, 0, 1, 2, 2, 3][(R() * 7) | 0], wob: R() * 6.28 });
+    const add = (x, y, a, sp, d, big) => P.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: (big ? .8 : .6) * (.8 + R() * .9), r: R() * 6.28, vr: (R() - .5) * .4, f: R() * 6.28, vf: .1 + R() * .25, col: cols[(R() * cols.length) | 0], d, k: [0, 0, 0, 1, 2, 2, 3][(R() * 7) | 0], wob: R() * 6.28 });
     const volley = (d) => { for (let i = 0; i < 80; i++) { add(-10, H + 10, -Math.PI * (.1 + R() * .3), 18 + R() * 20, d + R() * .15, 1); add(W + 10, H + 10, -Math.PI * (.6 + R() * .3), 18 + R() * 20, d + R() * .15, 1); } };
-    volley(0); volley(4.6);
-    for (let i = 0; i < 70; i++) add(W * (.3 + R() * .4), H * .75, -Math.PI / 2 + (R() - .5) * 1.6, 14 + R() * 14, 4.6 + R() * .12, 1);
+    volley(0);
     for (let i = 0; i < 110; i++) add(R() * W, -30, Math.PI / 2 + (R() - .5) * .6, 2 + R() * 3, .4 + R() * 1.6);
-    for (let i = 0; i < 90; i++) add(R() * W, -30, Math.PI / 2 + (R() - .5) * .6, 2 + R() * 3, 5 + R() * 2);
     const t0 = performance.now(); let last = t0;
     const tick = (now) => {
       if (cur !== slides.indexOf(s)) { c.remove(); return; }
@@ -174,7 +172,7 @@
         else { g.beginPath(); for (let i = 0; i < 10; i++) { const rr = (i % 2 ? 3.2 : 8) * S, aa = i * Math.PI / 5; g.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr); } g.closePath(); g.fill(); if (w) { g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1; g.stroke(); } }
         g.restore();
       });
-      if (live && t < 10) cfRaf = requestAnimationFrame(tick); else c.remove();
+      if (live && t < 6) cfRaf = requestAnimationFrame(tick); else c.remove();
     };
     cfRaf = requestAnimationFrame(tick);
   };
