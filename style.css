@@ -366,7 +366,7 @@ ul { list-style: none; }
 .slide[data-launch].lg-on .lv{opacity:0;scale:.97;pointer-events:none}
 
 /* slide 7: the chat */
-.cw { left: 640px; top: 128px; width: 560px; height: 424px; box-sizing: border-box; background: #fff; border: 1px solid #e4e4e4; border-radius: 16px; overflow: hidden; font-family: var(--f-body); color: #1d1c1d; }
+.cw { left: 640px; top: 176px; width: 560px; height: 424px; box-sizing: border-box; background: #fff; border: 1px solid #e4e4e4; border-radius: 16px; overflow: hidden; font-family: var(--f-body); color: #1d1c1d; }
 .cw-h { display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 24px; border-bottom: 1px solid #ececec; }
 .cw-h b { font-size: 18px; font-weight: 700; }
 .cw-av { width: 40px; height: 40px; border-radius: 9px; flex: none; object-fit: cover; display: grid; place-items: center; font: 700 18px/1 var(--f-body); }
