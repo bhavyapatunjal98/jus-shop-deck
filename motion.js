@@ -59,8 +59,9 @@
     let t = 0;
     kids(s).forEach((el) => {
       if (shared.has(el)) return;
+      if (el.classList.contains('lg')) return;   /* launch grid: revealed by launch(), not on entry */
       if (el.dataset.fly) {
-        const [fx, fy] = el.dataset.fly.split(' ').map(Number), i = Array.from(el.parentNode.querySelectorAll('[data-fly]')).indexOf(el);
+        const [fx, fy] = el.dataset.fly.split(' ').map(Number), i = Array.from(el.parentNode.querySelectorAll('[data-fly]:not(.lg)')).indexOf(el);
         el.animate({ opacity: [0, 1], translate: [`${fx}px ${fy}px`, '0 0'] }, { duration: D.l, delay: base * 1000 + 140 + i * 70, easing: EASE, fill: 'backwards' });
         return;
       }
