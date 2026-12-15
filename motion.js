@@ -139,6 +139,41 @@
   /* ---- video: plays only while its slide is showing, restarts on arrival ---- */
   const vids = slides.map((s) => Array.from(s.querySelectorAll('video')));
   let vtok = 0;
+  /* launch-day confetti: brand red / green / white, cannons from both bottom corners + a short rain */
+  let cfRaf = 0;
+  const confetti = (s) => {
+    cancelAnimationFrame(cfRaf);
+    const st = s.querySelector('.stage'); if (!st) return;
+    st.querySelectorAll('canvas.cf').forEach((c) => c.remove());
+    if (RM || window.__deckBack) return;
+    const W = 1280, H = 832, c = document.createElement('canvas'); c.className = 'cf'; c.width = W * 2; c.height = H * 2;
+    c.style.cssText = 'position:absolute;left:0;top:0;width:' + W + 'px;height:' + H + 'px;pointer-events:none;z-index:50';
+    st.appendChild(c);
+    const g = c.getContext('2d'); g.scale(2, 2);
+    const cols = ['#e5322d', '#e5322d', '#24a148', '#24a148', '#ffffff'], P = [];
+    const add = (x, y, a, sp, delay) => P.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, w: 8 + Math.random() * 8, h: 5 + Math.random() * 6, r: Math.random() * 6.28, vr: (Math.random() - .5) * .35, f: Math.random() * 6.28, vf: .12 + Math.random() * .2, col: cols[(Math.random() * cols.length) | 0], d: delay, round: Math.random() < .25 });
+    for (let i = 0; i < 90; i++) { add(0, H, -Math.PI * (.14 + Math.random() * .2), 16 + Math.random() * 15, Math.random() * .12); add(W, H, -Math.PI * (.66 + Math.random() * .2), 16 + Math.random() * 15, Math.random() * .12); }
+    for (let i = 0; i < 60; i++) add(Math.random() * W, -20, Math.PI / 2 + (Math.random() - .5) * .6, 2 + Math.random() * 3, .5 + Math.random() * 1.1);
+    const t0 = performance.now(); let last = t0;
+    const tick = (now) => {
+      if (cur !== slides.indexOf(s)) { c.remove(); return; }
+      const t = (now - t0) / 1000, dt = Math.min(.05, (now - last) / 1000) * 60; last = now;
+      g.clearRect(0, 0, W, H); let live = 0;
+      P.forEach((p) => {
+        if (t < p.d) { live++; return; }
+        p.vx *= Math.pow(.965, dt); p.vy = p.vy * Math.pow(.965, dt) + .42 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; p.f += p.vf * dt;
+        if (p.y > H + 30) return; live++;
+        const fade = Math.min(1, Math.max(0, (H + 30 - p.y) / 120)) * (t > 4.2 ? Math.max(0, 1 - (t - 4.2) / .8) : 1);
+        g.save(); g.globalAlpha = fade; g.translate(p.x, p.y); g.rotate(p.r); g.scale(1, Math.cos(p.f)); g.fillStyle = p.col;
+        if (p.col === '#ffffff') { g.strokeStyle = 'rgba(0,0,0,.16)'; g.lineWidth = 1; }
+        if (p.round) { g.beginPath(); g.arc(0, 0, p.h * .7, 0, 6.29); g.fill(); if (p.col === '#ffffff') g.stroke(); }
+        else { g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); if (p.col === '#ffffff') g.strokeRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+        g.restore();
+      });
+      if (live && t < 5) cfRaf = requestAnimationFrame(tick); else c.remove();
+    };
+    cfRaf = requestAnimationFrame(tick);
+  };
   /* launch-day slide: square video plays first, then the photo grid flies in */
   let lpoll = 0;
   const launch = (n) => {
@@ -146,6 +181,7 @@
     slides.forEach((x, i) => { if (i !== n && x.hasAttribute('data-launch')) x.classList.remove('lg-on'); });
     const s = slides[n]; if (!s || !s.hasAttribute('data-launch')) return;
     const rx = s.querySelector('.rx'); if (rx) rx.innerHTML = '';
+    confetti(s);
     const burst = () => {
       if (!rx || RM) return;
       const em = ['🎉', '🎊', '🥳', '💚', '🛒', '✨', '🎉', '🥳', '🎊', '💚', '✨', '🛒', '🎉', '🥳', '🎊', '💚'];
