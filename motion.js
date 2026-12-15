@@ -52,6 +52,14 @@
   }));
 
   /* ---- entrances ---- */
+  /* stagger order for flying tiles: reading order by position (top row first, left to right), not DOM order */
+  const flyIdx = (el) => {
+    const pos = (e) => [parseFloat(e.style.top) || 0, parseFloat(e.style.left) || 0];
+    const sib = Array.from(el.parentNode.querySelectorAll('[data-fly]:not(.lg)'));
+    const rows = (e) => Math.round(pos(e)[0] / 80);
+    sib.sort((a, b) => rows(a) - rows(b) || pos(a)[1] - pos(b)[1]);
+    return sib.indexOf(el);
+  };
   const skip = new WeakSet();
   const enterContent = (s, base, shared = new Set()) => {
     if (RM) return;
@@ -61,8 +69,12 @@
       if (shared.has(el)) return;
       if (el.classList.contains('lg')) return;   /* launch grid: revealed by launch(), not on entry */
       if (el.dataset.fly) {
-        const [fx, fy] = el.dataset.fly.split(' ').map(Number), i = Array.from(el.parentNode.querySelectorAll('[data-fly]:not(.lg)')).indexOf(el);
-        el.animate({ opacity: [0, 1], translate: [`${fx}px ${fy}px`, '0 0'] }, { duration: D.l, delay: base * 1000 + 140 + i * 70, easing: EASE, fill: 'backwards' });
+        const [fx, fy] = el.dataset.fly.split(' ').map(Number), i = flyIdx(el);
+        const go = () => el.animate({ opacity: [0, 1], translate: [`${fx}px ${fy}px`, '0 0'] }, { duration: D.l, delay: base * 1000 + 140 + i * 70, easing: EASE, fill: 'backwards' });
+        if (el.tagName === 'IMG' && !el.complete) {          /* not loaded yet: hold it invisible, then animate in once decoded */
+          el.style.opacity = '0';
+          Promise.race([el.decode ? el.decode() : Promise.resolve(), wait(900)]).catch(() => {}).then(() => { el.style.opacity = ''; go(); });
+        } else go();
         return;
       }
       if (el.dataset.slot === 'num') { el.animate({ opacity: [0, 1], translate: ['-30px 0', '0 0'] }, { duration: D.hero, delay: base * 1000, easing: EASE, fill: 'backwards' }); return; }
@@ -139,7 +151,7 @@
     const go = () => {
       clearInterval(lpoll); if (s.classList.contains('lg-on')) return;
       s.classList.add('lg-on'); v.pause();
-      s.querySelectorAll('.lg').forEach((el, i) => el.animate({ opacity: [0, 1], translate: ['0 40px', '0 0'] }, { duration: D.l, delay: i * 90, easing: EASE, fill: 'backwards' }));
+      Array.from(s.querySelectorAll('.lg')).sort((a, b) => (Math.round(parseFloat(a.style.top) / 80) - Math.round(parseFloat(b.style.top) / 80)) || parseFloat(a.style.left) - parseFloat(b.style.left)).forEach((el, i) => el.animate({ opacity: [0, 1], translate: ['0 40px', '0 0'] }, { duration: D.l, delay: i * 90, easing: EASE, fill: 'backwards' }));
     };
     const t0 = performance.now();
     lpoll = setInterval(() => { if (cur !== n) { clearInterval(lpoll); return; } if ((v.currentTime >= 4.6 && !v.paused) || v.ended || performance.now() - t0 > 8000) go(); }, 100);
