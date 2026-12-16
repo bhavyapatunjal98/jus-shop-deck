@@ -122,7 +122,7 @@
   const runPop = (s, tk) => {
     const xs = [...s.querySelectorAll('.mx, .gn-pop')]; if (!xs.length) return;
     xs.forEach((x) => { x.classList.remove('shown'); x.setAttribute('aria-hidden', 'true'); });
-    seqLive = { tk, skip: () => { xs.forEach((x) => { x.classList.add('shown'); x.removeAttribute('aria-hidden'); }); seqLive = null; } };
+    seqLive = { tk, skip: () => { xs.forEach((x) => { x.classList.add('shown'); x.removeAttribute('aria-hidden'); }); if (s.dataset.zoom) zoomReel(reelAt(slides.indexOf(s)), s.dataset.zoom); seqLive = null; } };
   };
   let seqLive = null;
   const runSeq = (s, tk) => {
@@ -229,15 +229,27 @@
   /* phone-screen reel: one strip holding every screen; the active slide just scrolls it to its screen */
   const rig = document.getElementById('rig'), strip = document.getElementById('rigStrip');
   const RV = WIPE, OFF = rig ? JSON.parse(rig.dataset.offs) : [];
+  /* data-zoom="fx fy scale": the reel pushes in on a point of its screen (kept inside the screen so no gap shows below it) */
+  const unzoom = (now) => { if (!strip) return; strip.style.scale = ''; strip.style.translate = ''; strip.style.willChange = ''; if (now) strip.style.transition = 'none'; };
+  const zoomReel = (k, spec, now) => {
+    if (!strip) return;
+    const im = strip.querySelectorAll('img')[k], win = rig.querySelector('.rig__win'); if (!im || !win) return;
+    const [fx, fy, S] = spec.split(' ').map(Number), ty = -OFF[k], W = win.clientWidth, H = win.clientHeight;
+    const px = im.offsetLeft + im.offsetWidth * fx, py = im.offsetTop + im.offsetHeight * fy + ty, bottom = im.offsetTop + im.offsetHeight + ty;
+    const Tx = W / 2 - S * px, Ty = Math.max(H * .6 - S * py, H - S * bottom);
+    strip.style.willChange = 'auto';                     /* lets the browser re-raster the screen at the zoomed size, so it stays sharp */
+    strip.style.transition = (RM || now) ? 'none' : 'scale .95s cubic-bezier(.2,.8,.2,1), translate .95s cubic-bezier(.2,.8,.2,1)';
+    strip.style.scale = String(S); strip.style.translate = `${Tx}px ${Ty}px`;
+  };
   const reelAt = (n) => { const k = slides[n] && slides[n].dataset.reelslide; return k == null ? -1 : +k; };
   const syncReel = (from, to, instant) => {
     if (!rig) return; const a = reelAt(from), b = reelAt(to), y = b < 0 ? null : `translate3d(0, ${-OFF[b]}px, 0)`;
-    if (b < 0) { rig.classList.remove('on'); return; }
+    if (b < 0) { rig.classList.remove('on'); unzoom(true); return; }
     strip.style.transition = 'none';
     if (a < 0 || instant || RM) { strip.style.transform = y; if (!instant) rig.classList.add('on'); else rig.classList.add('on'); void strip.offsetWidth; return; }
     strip.style.transform = `translate3d(0, ${-OFF[a]}px, 0)`; void strip.offsetWidth;
     const dist = Math.abs(OFF[b] - OFF[a]), ms = Math.round(Math.min(Math.max(D.xl + dist * .2, D.xl + 80), 1300));
-    strip.style.transition = `transform ${ms}ms ${RV}`; strip.style.transform = y; rig.classList.add('on');
+    strip.style.transition = `transform ${ms}ms ${RV}, scale ${ms}ms ${RV}, translate ${ms}ms ${RV}`; strip.style.transform = y; unzoom(false); rig.classList.add('on');
   };
   const transition = (from, to) => {
     const back = to < from; window.__deckBack = back;
@@ -252,7 +264,7 @@
     prefetch(to);
     deck.dataset.last = '';
     deck.dataset.mode = '';
-    if (back) { A.classList.remove('is-out'); settle(B); return; }          // going back: final view, no animation
+    if (back) { A.classList.remove('is-out'); settle(B); if (B.dataset.zoom) { B.querySelectorAll('.gn-pop, .mx').forEach((x) => { x.classList.add('shown'); x.removeAttribute('aria-hidden'); }); zoomReel(reelAt(to), B.dataset.zoom, true); } return; }          // going back: final view, no animation
     if (RM) { settle(B); return; }
     const near = Math.abs(to - from) === 1;
     const chapterEdge = near && (dir > 0 ? B.dataset.chapter : A.dataset.chapter);
