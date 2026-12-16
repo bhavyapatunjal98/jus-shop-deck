@@ -118,11 +118,11 @@
     if (s.dataset.seq && !RM) runSeq(s, tk);
     else if (s.dataset.pop !== undefined) runPop(s, tk);
   };
-  /* data-pop: the first forward press shows the .mx element, the next press moves on */
+  /* data-pop: the first forward press shows every .mx / .gn-pop element in the slide, the next press moves on */
   const runPop = (s, tk) => {
-    const x = s.querySelector('.mx'); if (!x) return;
-    x.classList.remove('shown'); x.setAttribute('aria-hidden', 'true');
-    seqLive = { tk, skip: () => { x.classList.add('shown'); x.removeAttribute('aria-hidden'); seqLive = null; } };
+    const xs = [...s.querySelectorAll('.mx, .gn-pop')]; if (!xs.length) return;
+    xs.forEach((x) => { x.classList.remove('shown'); x.setAttribute('aria-hidden', 'true'); });
+    seqLive = { tk, skip: () => { xs.forEach((x) => { x.classList.add('shown'); x.removeAttribute('aria-hidden'); }); seqLive = null; } };
   };
   let seqLive = null;
   const runSeq = (s, tk) => {
