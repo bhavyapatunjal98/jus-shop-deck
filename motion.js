@@ -116,6 +116,7 @@
       setTimeout(() => { if (tk === token) el.textContent = b.toFixed(1); }, 380 + 170 * 6);
     });
     if (s.dataset.seq && !RM) runSeq(s, tk);
+    else if (s.dataset.zooms) runSteps(s, tk);
     else if (s.dataset.pop !== undefined) runPop(s, tk);
   };
   /* data-pop: the first forward press shows every .mx / .gn-pop element in the slide, the next press moves on */
@@ -123,6 +124,20 @@
     const xs = [...s.querySelectorAll('.mx, .gn-pop')]; if (!xs.length) return;
     xs.forEach((x) => { x.classList.remove('shown'); x.setAttribute('aria-hidden', 'true'); });
     seqLive = { tk, skip: () => { xs.forEach((x) => { x.classList.add('shown'); x.removeAttribute('aria-hidden'); }); if (s.dataset.zoom) zoomReel(reelAt(slides.indexOf(s)), s.dataset.zoom); seqLive = null; } };
+  };
+  /* data-zooms="fx fy scale|...": step 0 shows on arrival (the reel pushes in after a beat); each forward press brings in the next .gn-pop[data-zs] point and pushes in on its section */
+  const runSteps = (s, tk) => {
+    const specs = s.dataset.zooms.split('|'), pops = [...s.querySelectorAll('.gn-pop[data-zs]')], k = reelAt(slides.indexOf(s));
+    pops.forEach((x) => { x.classList.remove('shown'); x.setAttribute('aria-hidden', 'true'); });
+    let i = 0, z0 = false, timer = 0;
+    const go = (j, now) => zoomReel(k, specs[j], now, .5);
+    if (!RM) timer = setTimeout(() => { if (tk === token && !z0) { z0 = true; go(0); } }, 1500);
+    seqLive = { tk, skip: () => {
+      clearTimeout(timer); z0 = true;
+      i++; const x = pops.find((p) => +p.dataset.zs === i); if (x) { x.classList.add('shown'); x.removeAttribute('aria-hidden'); }
+      go(i, false);
+      if (i >= specs.length - 1) seqLive = null;
+    } };
   };
   let seqLive = null;
   const runSeq = (s, tk) => {
@@ -231,12 +246,15 @@
   const RV = WIPE, OFF = rig ? JSON.parse(rig.dataset.offs) : [];
   /* data-zoom="fx fy scale": the reel pushes in on a point of its screen (kept inside the screen so no gap shows below it) */
   const unzoom = (now) => { if (!strip) return; strip.style.scale = ''; strip.style.translate = ''; strip.style.willChange = ''; if (now) strip.style.transition = 'none'; };
-  const zoomReel = (k, spec, now) => {
+  const zoomReel = (k, spec, now, cy) => {
     if (!strip) return;
     const im = strip.querySelectorAll('img')[k], win = rig.querySelector('.rig__win'); if (!im || !win) return;
     const [fx, fy, S] = spec.split(' ').map(Number), ty = -OFF[k], W = win.clientWidth, H = win.clientHeight;
     const px = im.offsetLeft + im.offsetWidth * fx, py = im.offsetTop + im.offsetHeight * fy + ty, bottom = im.offsetTop + im.offsetHeight + ty;
-    const Tx = W / 2 - S * px, Ty = Math.max(H * .6 - S * py, H - S * bottom);
+    const iw = im.offsetWidth * S, ih = (bottom - (im.offsetTop + ty)) * S, top = (im.offsetTop + ty) * S, lft = im.offsetLeft * S;
+    let Tx = W / 2 - S * px, Ty = H * (cy == null ? .6 : cy) - S * py;
+    if (iw >= W) Tx = Math.min(-lft, Math.max(W - lft - iw, Tx));      /* screen wider than the panel: keep it covering, no gap at the sides */
+    Ty = Math.min(-top, Math.max(H - top - ih, Ty));                   /* never show a gap above or below the screen */
     strip.style.willChange = 'auto';                     /* lets the browser re-raster the screen at the zoomed size, so it stays sharp */
     strip.style.transition = (RM || now) ? 'none' : 'scale .95s cubic-bezier(.2,.8,.2,1), translate .95s cubic-bezier(.2,.8,.2,1)';
     strip.style.scale = String(S); strip.style.translate = `${Tx}px ${Ty}px`;
@@ -264,7 +282,7 @@
     prefetch(to);
     deck.dataset.last = '';
     deck.dataset.mode = '';
-    if (back) { A.classList.remove('is-out'); settle(B); if (B.dataset.zoom) { B.querySelectorAll('.gn-pop, .mx').forEach((x) => { x.classList.add('shown'); x.removeAttribute('aria-hidden'); }); zoomReel(reelAt(to), B.dataset.zoom, true); } return; }          // going back: final view, no animation
+    if (back) { A.classList.remove('is-out'); settle(B); const zs = B.dataset.zooms ? B.dataset.zooms.split('|') : B.dataset.zoom ? [B.dataset.zoom] : null; if (zs) { B.querySelectorAll('.gn-pop, .mx').forEach((x) => { x.classList.add('shown'); x.removeAttribute('aria-hidden'); }); zoomReel(reelAt(to), zs[zs.length - 1], true, B.dataset.zooms ? .5 : undefined); } return; }          // going back: final view, no animation
     if (RM) { settle(B); return; }
     const near = Math.abs(to - from) === 1;
     const chapterEdge = near && (dir > 0 ? B.dataset.chapter : A.dataset.chapter);
