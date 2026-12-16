@@ -448,4 +448,3 @@ body.is-back .slide.is-active .gn-s:not(.gn-pop) { animation: none; opacity: 1; 
 .ig span { display: block; margin-top: 12px; font: 400 20px/1.4 var(--f-body); color: rgba(2,6,12,.68); }
 .ig-lines { pointer-events: none; }
 .ig-lines path { fill: none; stroke: #9a9a9a; stroke-width: 1.5; stroke-dasharray: 2 6; stroke-linecap: round; }
-.ig-lines circle { fill: #02060c; }
