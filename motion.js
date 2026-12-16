@@ -252,7 +252,7 @@
     const [fx, fy, S] = spec.split(' ').map(Number), ty = -OFF[k], W = win.clientWidth, H = win.clientHeight;
     const px = im.offsetLeft + im.offsetWidth * fx, py = im.offsetTop + im.offsetHeight * fy + ty, bottom = im.offsetTop + im.offsetHeight + ty;
     const iw = im.offsetWidth * S, ih = (bottom - (im.offsetTop + ty)) * S, top = (im.offsetTop + ty) * S, lft = im.offsetLeft * S;
-    let Tx = W / 2 - S * px, Ty = H * (cy == null ? .6 : cy) - S * py;
+    let Tx = W / 2 - S * (im.offsetLeft + im.offsetWidth / 2), Ty = H * (cy == null ? .6 : cy) - S * py;
     if (iw >= W) Tx = Math.min(-lft, Math.max(W - lft - iw, Tx));      /* screen wider than the panel: keep it covering, no gap at the sides */
     Ty = Math.min(-top, Math.max(H - top - ih, Ty));                   /* never show a gap above or below the screen */
     strip.style.willChange = 'auto';                     /* lets the browser re-raster the screen at the zoomed size, so it stays sharp */
