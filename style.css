@@ -426,7 +426,7 @@ body.is-back .slide.is-active .gn-s { animation: none; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .mx { transition: none; } }
 
 /* slide 25: auto-scrolling card carousel (.cz) (1 → 2 → 3 → back to 1) */
-.cz { overflow: hidden; border-radius: 12px; }
+.cz { overflow: hidden; border-radius: 14px; }
 .cz-t { display: flex; flex: none; width: 798px; height: 100%; }
 .cz-t img { width: 266px; max-width: none; height: 100%; display: block; flex: none; }
 .slide.is-active .cz-t { animation: czLoop 9s cubic-bezier(.65,0,.35,1) 1.2s infinite; }
