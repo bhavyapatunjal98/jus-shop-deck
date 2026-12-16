@@ -440,3 +440,10 @@ body.is-back .slide.is-active .gn-s:not(.gn-pop) { animation: none; opacity: 1; 
   92%, 100% { transform: translateX(0); }
 }
 @media (prefers-reduced-motion: reduce) { .cz-track { animation: none !important; } }
+
+/* slide 9: the infographic around the household CFO */
+.ig { display: block; }
+.ig i { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 0 16px; border-radius: 50%; background: #c03500; color: #fff; font: 700 20px/1 var(--f-body); font-style: normal; }
+.ig b { display: block; font: 600 30px/1.12 var(--f-display); color: #02060c; margin: 0 0 8px; }
+.ig span { display: block; font: 400 20px/1.4 var(--f-body); letter-spacing: .02em; color: rgba(2,6,12,.62); }
+.ig-r { text-align: left; }
