@@ -300,11 +300,11 @@ ul { list-style: none; }
 .cr-d i { display: block; width: 15px; height: 24px; line-height: 24px; text-align: center; font: 700 18px/24px "Gilroy"; font-style: normal; color: rgba(255,255,255,.92); }
 .cr-d.in { animation: crIn .35s ease both; } @keyframes crIn { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
 .cr-cart { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.cr-th { position: relative; height: 34px; display: block; }
-.cr-th b { position: absolute; top: 0; width: 34px; height: 34px; box-sizing: border-box; border-radius: 50%; background: #24832e; padding: 2px; animation: crIn .4s ease both; }
-.cr-th b span { display: block; width: 30px; height: 30px; border-radius: 50%; background: #fff center/contain no-repeat; }
+.cz-th { position: relative; height: 34px; display: block; }
+.cz-th b { position: absolute; top: 0; width: 34px; height: 34px; box-sizing: border-box; border-radius: 50%; background: #24832e; padding: 2px; animation: crIn .4s ease both; }
+.cz-th b span { display: block; width: 30px; height: 30px; border-radius: 50%; background: #fff center/contain no-repeat; }
 .cr-lbl { display: flex; flex-direction: column; gap: 1px; }
-.cr-t { display: flex; align-items: center; gap: 4px; font: 700 13px/16px "Gilroy"; letter-spacing: -.32px; color: rgba(255,255,255,.92); white-space: nowrap; }
+.cz-t { display: flex; align-items: center; gap: 4px; font: 700 13px/16px "Gilroy"; letter-spacing: -.32px; color: rgba(255,255,255,.92); white-space: nowrap; }
 .cr-n { font: 500 10px/14px "Gilroy"; letter-spacing: -.15px; color: rgba(255,255,255,.92); white-space: nowrap; }
 .cr-shine { position: absolute; top: 0; bottom: 0; left: 0; width: 50px; transform: translateX(-80px) skewX(-18deg); opacity: 0; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.38), rgba(255,255,255,0)); pointer-events: none; }
 
@@ -424,3 +424,16 @@ body.is-back .slide.is-active .gn-s { animation: none; opacity: 1; }
 .mx img { width: 100%; display: block; }
 .mx.shown { opacity: 1; transform: scale(1) rotate(-6deg); }
 @media (prefers-reduced-motion: reduce) { .mx { transition: none; } }
+
+/* slide 25: auto-scrolling card carousel (.cz) (1 → 2 → 3 → back to 1) */
+.cz { overflow: hidden; border-radius: 12px; }
+.cz-t { display: flex; flex: none; width: 798px; height: 100%; }
+.cz-t img { width: 266px; max-width: none; height: 100%; display: block; flex: none; }
+.slide.is-active .cz-t { animation: czLoop 9s cubic-bezier(.65,0,.35,1) 1.2s infinite; }
+@keyframes czLoop {
+  0%, 20% { transform: translateX(0); }
+  30%, 50% { transform: translateX(-33.3333%); }
+  60%, 80% { transform: translateX(-66.6667%); }
+  92%, 100% { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) { .cz-t { animation: none !important; } }
