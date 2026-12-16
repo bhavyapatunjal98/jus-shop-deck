@@ -476,3 +476,8 @@ body.is-back .slide.is-active .gn-s:not(.gn-pop) { animation: none; opacity: 1; 
 .slide.is-active .pt2 { opacity: 0; transform: translateY(14px); transition: opacity .35s ease, transform .45s cubic-bezier(.2,.7,.2,1); }
 .slide.is-active .pt2.shown { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .slide.is-active .pt2 { transition: none; } }
+
+/* slide 55: asset grid */
+.gr-t{display:block;border-radius:16px;object-fit:cover}
+.gr-scr{overflow:hidden;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.gr-scr img{display:block;width:100%;height:auto}
